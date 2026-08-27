@@ -1,0 +1,3 @@
+*.log linguist-generated=true
+*.patch linguist-generated=true
+MANIFEST.sha256 linguist-generated=true

@@ -1,0 +1,25 @@
+{
+  "model": "llamacpp-local/qwen3.8-flash-next-q3",
+  "provider": {
+    "llamacpp-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:30000/v1"
+      },
+      "models": {
+        "qwen3.8-flash-next-q3": {
+          "name": "Qwen3.8-Flash-Next UD-Q3_K_XL (local)",
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
+        }
+      }
+    }
+  }
+}

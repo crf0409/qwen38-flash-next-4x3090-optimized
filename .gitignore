@@ -1,0 +1,38 @@
+# Model weights and large generated artifacts
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.bin
+build/
+build-*/
+cmake-build-*/
+
+# Local-only links to external repositories and model directories
+/external/*
+!/external/README.md
+
+# Runtime output that may continue changing
+/logs/final/llama-server.log
+*.pid
+*.sock
+core
+core.*
+
+# Credentials and local environment overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*token*
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]

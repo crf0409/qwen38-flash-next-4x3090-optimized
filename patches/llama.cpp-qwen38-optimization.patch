@@ -1,0 +1,413 @@
+diff --git a/ggml/src/ggml-cuda/dequantize.cuh b/ggml/src/ggml-cuda/dequantize.cuh
+index 651524b..3a19504 100644
+--- a/ggml/src/ggml-cuda/dequantize.cuh
++++ b/ggml/src/ggml-cuda/dequantize.cuh
+@@ -119,6 +119,19 @@ static __device__ __forceinline__ void dequantize_q8_0(const void * vx, const in
+     v.y *= d;
+ }
+ 
++// IQ4_NL is made of independent 32-value blocks. Keep a two-value decoder for
++// GET_ROWS tensors whose row width is a multiple of 32 but not of QK_K (256).
++// The super-block decoder below remains faster for ordinary 256-wide rows.
++static __device__ __forceinline__ void dequantize_iq4_nl_q(
++        const void * vx, const int64_t ib, const int iqs, float2 & v) {
++    const block_iq4_nl * x = (const block_iq4_nl *) vx;
++    const float d = (float) x[ib].d;
++    const uint8_t q = x[ib].qs[iqs];
++
++    v.x = d * kvalues_iq4nl[q & 0x0f];
++    v.y = d * kvalues_iq4nl[q >> 4];
++}
++
+ //================================== k-quants
+ 
+ // Each call dequantizes one super-block of QK_K values into y using the
+diff --git a/ggml/src/ggml-cuda/getrows.cu b/ggml/src/ggml-cuda/getrows.cu
+index 6b36b8f..9f0a5da 100644
+--- a/ggml/src/ggml-cuda/getrows.cu
++++ b/ggml/src/ggml-cuda/getrows.cu
+@@ -393,8 +393,13 @@ static void ggml_cuda_get_rows_switch_src0_type(
+                 ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
+             break;
+         case GGML_TYPE_IQ4_NL:
+-            get_rows_cuda_kq<32, dst_t, dequantize_iq4_nl<dst_t>>(src0_d, src1_d, dst_d,
+-                ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
++            if (ne00 % QK_K == 0) {
++                get_rows_cuda_kq<32, dst_t, dequantize_iq4_nl<dst_t>>(src0_d, src1_d, dst_d,
++                    ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
++            } else {
++                get_rows_cuda_q<QK4_NL, QR4_0, dequantize_iq4_nl_q>(src0_d, src1_d, dst_d,
++                    ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
++            }
+             break;
+         case GGML_TYPE_IQ4_XS:
+             get_rows_cuda_kq<32, dst_t, dequantize_iq4_xs<dst_t>>(src0_d, src1_d, dst_d,
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 2456f7d..e455f87 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -5010,6 +5010,7 @@ static bool ggml_backend_cuda_device_supports_op(ggml_backend_dev_t dev, const g
+                     case GGML_TYPE_IQ4_XS:
+                         return true;
+                     case GGML_TYPE_IQ4_NL:
++                        return op->src[0]->ne[0] % QK4_NL == 0;
+                     case GGML_TYPE_MXFP4:
+                         // 32-value sub-blocks, the row size does not guarantee
+                         // the QK_K super-blocks the get_rows kernel iterates on
+diff --git a/src/models/models.h b/src/models/models.h
+index b22367f..5206dee 100644
+--- a/src/models/models.h
++++ b/src/models/models.h
+@@ -2280,6 +2280,15 @@ struct llama_model_qwen4exp : public llama_model_base {
+ 
+     void load_arch_hparams(llama_model_loader & ml) override;
+     void load_arch_tensors(llama_model_loader & ml) override;
++    bool load_tensors(llama_model_loader & ml) override;
++
++    // Optional runtime-only split of the very large PLE table. The original GGUF tensor
++    // remains the source of truth; these tensors are row slices copied to separate GPUs.
++    std::vector<ggml_tensor *> per_layer_tok_embd_parts;
++    std::vector<uint32_t>      ple_part_first_heads;
++    std::vector<uint32_t>      ple_part_head_counts;
++    std::vector<uint64_t>      ple_part_row_offsets;
++    std::vector<std::pair<ggml_context_ptr, ggml_backend_buffer_ptr>> ple_gpu_ctxs_bufs;
+ 
+     struct graph : public llm_build_delta_net_base {
+         graph(const llama_model & model, const llm_graph_params & params);
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index c438710..00bd9b5 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -4,6 +4,9 @@
+ #include "llama-memory-recurrent.h"
+ 
+ #include <algorithm>
++#include <cinttypes>
++#include <cstdlib>
++#include <sstream>
+ 
+ void llama_model_qwen4exp::load_arch_hparams(llama_model_loader & ml) {
+     ml.get_key(LLM_KV_EXPERT_FEED_FORWARD_LENGTH,        hparams.n_ff_exp, false);
+@@ -178,6 +181,121 @@ void llama_model_qwen4exp::load_arch_tensors(llama_model_loader & ml) {
+     }
+ }
+ 
++bool llama_model_qwen4exp::load_tensors(llama_model_loader & ml) {
++    if (!llama_model_base::load_tensors(ml)) {
++        return false;
++    }
++
++    const char * split_env = std::getenv("LLAMA_QWEN4EXP_PLE_GPU_SPLIT");
++    if (split_env == nullptr || split_env[0] == '\0') {
++        return true;
++    }
++    if (per_layer_tok_embd == nullptr) {
++        throw std::runtime_error("PLE GPU split requested but the model has no PLE tensor");
++    }
++
++    std::vector<uint32_t> head_counts;
++    std::stringstream split_stream(split_env);
++    std::string item;
++    while (std::getline(split_stream, item, ',')) {
++        if (item.empty()) {
++            throw std::runtime_error("empty PLE GPU split component");
++        }
++        const unsigned long count = std::stoul(item);
++        if (count > LLAMA_MAX_PLE_HEADS) {
++            throw std::runtime_error("invalid PLE GPU split component: " + item);
++        }
++        head_counts.push_back((uint32_t) count);
++    }
++
++    uint32_t total_heads = 0;
++    for (uint32_t count : head_counts) {
++        total_heads += count;
++    }
++    if (head_counts.size() != devices.size() || total_heads == 0 || total_heads > hparams.ple_n_heads) {
++        throw std::runtime_error(format(
++            "PLE GPU split '%s' must contain one count per device and sum to 1..%u heads",
++            split_env, hparams.ple_n_heads));
++    }
++
++    const size_t source_row_bytes = per_layer_tok_embd->nb[1];
++    const char * source_data = static_cast<const char *>(per_layer_tok_embd->data);
++    if (source_data == nullptr) {
++        throw std::runtime_error("PLE GPU split source tensor has no data");
++    }
++
++    uint32_t first_head = 0;
++    for (size_t part_idx = 0; part_idx < head_counts.size(); ++part_idx) {
++        const uint32_t head_count = head_counts[part_idx];
++        if (head_count == 0) {
++            continue;
++        }
++        const uint32_t next_head = first_head + head_count;
++        const uint64_t row_start = hparams.ple_head_offsets[first_head];
++        const uint64_t row_end = next_head == hparams.ple_n_heads
++            ? (uint64_t) per_layer_tok_embd->ne[1]
++            : hparams.ple_head_offsets[next_head];
++        if (row_end <= row_start) {
++            throw std::runtime_error("invalid PLE GPU split row range");
++        }
++
++        ggml_backend_dev_t dev = devices.at(part_idx).dev;
++        if (ggml_backend_dev_type(dev) != GGML_BACKEND_DEVICE_TYPE_GPU) {
++            throw std::runtime_error(format("PLE GPU split device %zu is not a GPU", part_idx));
++        }
++
++        ggml_init_params ctx_params = {
++            /*.mem_size   =*/ ggml_tensor_overhead() * 4,
++            /*.mem_buffer =*/ nullptr,
++            /*.no_alloc   =*/ true,
++        };
++        ggml_context_ptr ctx { ggml_init(ctx_params) };
++        if (!ctx) {
++            throw std::runtime_error("failed to create PLE GPU split context");
++        }
++
++        ggml_tensor * part = ggml_new_tensor_2d(
++            ctx.get(), per_layer_tok_embd->type, per_layer_tok_embd->ne[0], row_end - row_start);
++        const std::string part_name = format("per_layer_token_embd.gpu%zu.weight", part_idx);
++        ggml_set_name(part, part_name.c_str());
++
++        ggml_backend_buffer_type_t buft = ggml_backend_dev_buffer_type(dev);
++        ggml_backend_buffer_ptr buf { ggml_backend_alloc_ctx_tensors_from_buft(ctx.get(), buft) };
++        if (!buf) {
++            throw std::runtime_error(format("failed to allocate PLE GPU split part %zu", part_idx));
++        }
++        // The scheduler uses this flag to keep GET_ROWS on the device that owns the table.
++        // Without it, the entire multi-GiB table is treated as a graph input and copied to host.
++        ggml_backend_buffer_set_usage(buf.get(), GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
++
++        const size_t part_bytes = (size_t) (row_end - row_start) * source_row_bytes;
++        if (ggml_nbytes(part) != part_bytes) {
++            throw std::runtime_error("PLE GPU split byte-size mismatch");
++        }
++
++        static constexpr size_t copy_chunk = 256ull * 1024 * 1024;
++        const char * source_part = source_data + row_start * source_row_bytes;
++        for (size_t offset = 0; offset < part_bytes; offset += copy_chunk) {
++            const size_t size = std::min(copy_chunk, part_bytes - offset);
++            ggml_backend_tensor_set(part, source_part + offset, offset, size);
++        }
++
++        LLAMA_LOG_INFO(
++            "load_tensors: PLE GPU part %zu: heads %u..%u, rows %" PRIu64 "..%" PRIu64 ", %.2f MiB -> %s\n",
++            part_idx, first_head, next_head - 1, row_start, row_end,
++            part_bytes / 1024.0 / 1024.0, ggml_backend_dev_name(dev));
++
++        per_layer_tok_embd_parts.push_back(part);
++        ple_part_first_heads.push_back(first_head);
++        ple_part_head_counts.push_back(head_count);
++        ple_part_row_offsets.push_back(row_start);
++        ple_gpu_ctxs_bufs.emplace_back(std::move(ctx), std::move(buf));
++        first_head = next_head;
++    }
++
++    return true;
++}
++
+ std::unique_ptr<llm_graph_context> llama_model_qwen4exp::build_arch_graph(const llm_graph_params & params) const {
+     return std::make_unique<graph>(*this, params);
+ }
+@@ -388,6 +506,36 @@ public:
+         mctx->set_input_qsa(cell_blk, blk_cells, blk_pos, bias, ubatch, ratio);
+     }
+ 
++    bool can_reuse(const llm_graph_params & params) override {
++        const auto * next_mctx = static_cast<const llama_memory_hybrid_idx_context *>(params.mctx);
++        const llama_kv_cache_context * idx = next_mctx->get_idx();
++        if (idx == nullptr) {
++            return false;
++        }
++
++        const int64_t n_tokens = params.ubatch.n_tokens;
++        const int64_t n_kv = idx->get_n_kv();
++        const int64_t n_stream = next_mctx->get_n_stream();
++        if (n_stream <= 0 || n_tokens % n_stream != 0) {
++            return false;
++        }
++
++        const int64_t n_blocks = (n_kv + ratio - 1) / ratio;
++        const int64_t n_tps = n_tokens / n_stream;
++
++        bool res = true;
++        res &= k_idxs    != nullptr && k_idxs->ne[0]    == n_tokens;
++        res &= cell_blk  != nullptr && cell_blk->ne[0]  == n_kv && cell_blk->ne[1] == n_stream;
++        res &= blk_cells != nullptr && blk_cells->ne[0] == (int64_t) ratio*n_blocks && blk_cells->ne[1] == n_stream;
++        res &= blk_pos   != nullptr && blk_pos->ne[0]   == 4*n_blocks*n_stream;
++        res &= bias      != nullptr && bias->ne[0]      == n_kv && bias->ne[1] == n_tps && bias->ne[2] == n_stream;
++
++        if (res) {
++            mctx = next_mctx;
++        }
++        return res;
++    }
++
+     // per stream: a cell index names a different token in each stream
+     ggml_tensor * k_idxs    = nullptr;   // I32 [n_tokens]
+     ggml_tensor * cell_blk  = nullptr;   // I32 [n_kv, n_stream]
+@@ -871,8 +1019,43 @@ public:
+ 
+     void set_input(const llama_ubatch * ubatch) override;
+ 
++    bool can_reuse(const llm_graph_params & params) override {
++        const int64_t n_tokens = params.ubatch.n_tokens;
++        const uint32_t n_heads = pmodel.hparams.ple_n_heads;
++
++        bool res = true;
++        uint32_t gpu_heads = 0;
++        if (part_rows.empty()) {
++            res &= rows != nullptr && rows->ne[0] == (int64_t) n_heads*n_tokens;
++        } else {
++            for (const auto & part : part_rows) {
++                res &= part.rows != nullptr && part.rows->ne[0] == (int64_t) part.head_count*n_tokens;
++                gpu_heads += part.head_count;
++            }
++            res &= gpu_heads <= n_heads;
++            if (gpu_heads < n_heads) {
++                res &= rows != nullptr && rows->ne[0] == (int64_t) (n_heads - gpu_heads)*n_tokens;
++            } else {
++                res &= rows == nullptr;
++            }
++        }
++
++        if (res) {
++            mctx = static_cast<const llama_memory_hybrid_idx_context *>(params.mctx);
++        }
++        return res;
++    }
++
+     ggml_tensor * rows = nullptr;   // I32 [ple_n_heads * n_tokens]
+ 
++    struct part_rows_input {
++        ggml_tensor * rows = nullptr;
++        uint32_t first_head = 0;
++        uint32_t head_count = 0;
++        uint64_t row_offset = 0;
++    };
++    std::vector<part_rows_input> part_rows;
++
+     const llama_model_qwen4exp & pmodel;
+ 
+     // the token history lives on the memory, so it is per context and part of the state blob
+@@ -982,7 +1165,38 @@ void llm_graph_input_ple::set_input(const llama_ubatch * ubatch) {
+         h.next_pos = pos + 1;
+     }
+ 
+-    ggml_backend_tensor_set(rows, idx.data(), 0, idx.size()*ggml_element_size(rows));
++    if (part_rows.empty()) {
++        ggml_backend_tensor_set(rows, idx.data(), 0, idx.size()*ggml_element_size(rows));
++        return;
++    }
++
++    for (const auto & part : part_rows) {
++        std::vector<int32_t> part_idx(part.head_count * n_tokens);
++        for (int64_t i = 0; i < n_tokens; ++i) {
++            for (uint32_t h = 0; h < part.head_count; ++h) {
++                const int32_t global_row = idx[i * n_heads + part.first_head + h];
++                GGML_ASSERT((uint64_t) global_row >= part.row_offset);
++                part_idx[i * part.head_count + h] = (int32_t) ((uint64_t) global_row - part.row_offset);
++            }
++        }
++        ggml_backend_tensor_set(
++            part.rows, part_idx.data(), 0, part_idx.size() * ggml_element_size(part.rows));
++    }
++
++    if (rows != nullptr) {
++        uint32_t first_cpu_head = 0;
++        for (const auto & part : part_rows) {
++            first_cpu_head += part.head_count;
++        }
++        const uint32_t cpu_head_count = n_heads - first_cpu_head;
++        std::vector<int32_t> cpu_idx(cpu_head_count * n_tokens);
++        for (int64_t i = 0; i < n_tokens; ++i) {
++            for (uint32_t h = 0; h < cpu_head_count; ++h) {
++                cpu_idx[i * cpu_head_count + h] = idx[i * n_heads + first_cpu_head + h];
++            }
++        }
++        ggml_backend_tensor_set(rows, cpu_idx.data(), 0, cpu_idx.size() * ggml_element_size(rows));
++    }
+ }
+ 
+ // Read one conv history from the recurrent row at row_offset and write the new tail back.
+@@ -1051,14 +1265,55 @@ ggml_tensor * llama_model_qwen4exp::graph::build_ple(
+     auto ple_inp = std::make_unique<llm_graph_input_ple>(
+             static_cast<const llama_model_qwen4exp &>(model), mctx_hyb);
+ 
+-    ple_inp->rows = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_heads * n_tokens);
+-    ggml_set_input(ple_inp->rows);
+-    ggml_tensor * rows = ple_inp->rows;
+-    res->add_input(std::move(ple_inp));
++    ggml_tensor * emb = nullptr;
++    const auto & qwen_model = static_cast<const llama_model_qwen4exp &>(model);
++    if (qwen_model.per_layer_tok_embd_parts.empty()) {
++        ple_inp->rows = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_heads * n_tokens);
++        ggml_set_input(ple_inp->rows);
++
++        // gather then flatten the heads: get_rows lays the head dimension out slowest, as the reference does
++        emb = ggml_get_rows(ctx0, model.per_layer_tok_embd, ple_inp->rows);
++        emb = ggml_reshape_2d(ctx0, emb, hparams.ple_head_dim * n_heads, n_tokens);
++    } else {
++        const size_t n_parts = qwen_model.per_layer_tok_embd_parts.size();
++        GGML_ASSERT(qwen_model.ple_part_first_heads.size() == n_parts);
++        GGML_ASSERT(qwen_model.ple_part_head_counts.size() == n_parts);
++        GGML_ASSERT(qwen_model.ple_part_row_offsets.size() == n_parts);
++
++        for (size_t p = 0; p < n_parts; ++p) {
++            const uint32_t head_count = qwen_model.ple_part_head_counts[p];
++            ggml_tensor * part_rows = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, head_count * n_tokens);
++            ggml_set_input(part_rows);
++            ple_inp->part_rows.push_back({
++                part_rows,
++                qwen_model.ple_part_first_heads[p],
++                head_count,
++                qwen_model.ple_part_row_offsets[p],
++            });
++
++            ggml_tensor * part_emb = ggml_get_rows(
++                ctx0, qwen_model.per_layer_tok_embd_parts[p], part_rows);
++            part_emb = ggml_reshape_2d(
++                ctx0, part_emb, hparams.ple_head_dim * head_count, n_tokens);
++            emb = emb == nullptr ? part_emb : ggml_concat(ctx0, emb, part_emb, 0);
++        }
++
+ 
+-    // gather then flatten the heads: get_rows lays the head dimension out slowest, as the reference does
+-    ggml_tensor * emb = ggml_get_rows(ctx0, model.per_layer_tok_embd, rows);
+-    emb = ggml_reshape_2d(ctx0, emb, hparams.ple_head_dim * n_heads, n_tokens);
++        uint32_t gpu_head_count = 0;
++        for (uint32_t head_count : qwen_model.ple_part_head_counts) {
++            gpu_head_count += head_count;
++        }
++        if (gpu_head_count < n_heads) {
++            const uint32_t cpu_head_count = n_heads - gpu_head_count;
++            ple_inp->rows = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, cpu_head_count * n_tokens);
++            ggml_set_input(ple_inp->rows);
++            ggml_tensor * cpu_emb = ggml_get_rows(ctx0, model.per_layer_tok_embd, ple_inp->rows);
++            cpu_emb = ggml_reshape_2d(
++                ctx0, cpu_emb, hparams.ple_head_dim * cpu_head_count, n_tokens);
++            emb = ggml_concat(ctx0, emb, cpu_emb, 0);
++        }
++    }
++    res->add_input(std::move(ple_inp));
+     cb(emb, "ple_embd", il);
+ 
+     ggml_tensor * key   = build_lora_mm(model.layers[il].ple_key,   emb);
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 53e93a1..d71ee1e 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -8409,6 +8409,12 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+             }
+         }
+     }
++    // Qwen3.8 Flash Next PLE stores IQ4_NL rows with 160 columns (5 x 32-value blocks).
++    for (int b : {1, 7}) {
++        for (bool v : {false, true}) {
++            test_cases.emplace_back(new test_get_rows(GGML_TYPE_IQ4_NL, 160, 5, 4, b, 1, v));
++        }
++    }
+     for (int b : {1, 7}) {
+         for (bool v : {false, true}) {
+             test_cases.emplace_back(new test_get_rows(GGML_TYPE_I32, 256, 5, 4, b, 1, v));

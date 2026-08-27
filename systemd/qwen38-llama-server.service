@@ -1,0 +1,18 @@
+[Unit]
+Description=Qwen3.8 Flash Next optimized llama.cpp server
+After=local-fs.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb
+Environment=QWEN38_WORKSPACE_ROOT=/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb
+ExecStart=/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-Optimized-Deployment/run-server.sh
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+MemorySwapMax=0
+StandardOutput=append:/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-Optimized-Deployment/logs/final/llama-server.log
+StandardError=append:/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-Optimized-Deployment/logs/final/llama-server.log
+
+[Install]
+WantedBy=multi-user.target

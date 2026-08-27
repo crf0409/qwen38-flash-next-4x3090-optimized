@@ -1,0 +1,29 @@
+{
+  "project": "Qwen3.8-Flash-Next-Optimized-Deployment",
+  "generated_at": "2026-08-27T18:55:00+08:00",
+  "production_backend": "llama.cpp",
+  "model_alias": "qwen3.8-flash-next-q3",
+  "api_base_url": "http://127.0.0.1:30000/v1",
+  "context_length": 262144,
+  "model_quantization": "UD-Q3_K_XL",
+  "tensor_split": [10, 13, 12, 13],
+  "ple_gpu_heads": [4, 4, 4, 4],
+  "kv_cache": "q4_0",
+  "mmproj_device": "CUDA0",
+  "llama_cpp": {
+    "branch": "qwen4exp-pr",
+    "base_commit": "6c5afc86ae84448ae4d744e357017e2c490ad9c3",
+    "modified_files": 6
+  },
+  "sglang_experiments": {
+    "base_commit": "73a255206f916366c8d26d4022f82ddfb0ab558d",
+    "modified_files": 14,
+    "production": false
+  },
+  "benchmark": {
+    "short_generation_tokens_per_second": 53.9,
+    "long_16k_prefill_tokens_per_second": 793.1,
+    "long_16k_generation_tokens_per_second": 39.05,
+    "image_generation_tokens_per_second": 54.5
+  }
+}

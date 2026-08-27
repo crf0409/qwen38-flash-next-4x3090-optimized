@@ -1,0 +1,541 @@
+W0827 11:33:22.562000 2531333 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0827 11:33:22.596000 2531333 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/launch_server.py:56: UserWarning: 'python -m sglang.launch_server' is still supported, but 'sglang serve' is the recommended entrypoint.
+  Example: sglang serve --model-path <model> [options]
+  warnings.warn(
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[2026-08-27 11:33:30] Setting page size to 64 for compressed QSA (full//ratio compressed addressing).
+[2026-08-27 11:33:30] Attention backend not specified. Use flashinfer backend by default.
+[2026-08-27 11:33:32] Compiled-kernel caches now live under SGLANG_CACHE_DIR (/home/siton02/.cache/sglang). These older directories are no longer used by sglang, but may still be used by other frameworks on this machine, so they were left alone: /home/siton02/.triton, /home/siton02/.cache/flashinfer. Remove them yourself if nothing else needs them.
+[2026-08-27 11:33:32] server_args=ServerArgs(model_path='/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-FP8', tokenizer_path='/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-FP8', tokenizer_mode='auto', tokenizer_backend='huggingface', tokenizer_worker_num=1, detokenizer_worker_num=1, skip_tokenizer_init=False, load_format='auto', model_loader_extra_config='{}', trust_remote_code=False, context_length=4096, is_embedding=False, enable_multimodal=None, revision=None, model_impl='auto', model_config_parser='auto', json_model_override_args='{}', dtype='auto', quantization=None, quantization_param_path=None, kv_cache_dtype='auto', enable_fp32_lm_head=False, modelopt_quant=None, modelopt_checkpoint_restore_path=None, modelopt_checkpoint_save_path=None, modelopt_export_path=None, quantize_and_serve=False, rl_quant_profile=None, enable_tf32_matmul=False, mem_fraction_static=0.94, max_running_requests=1, max_queued_requests=None, max_total_tokens=4096, chunked_prefill_size=1024, enable_dynamic_chunking=False, max_prefill_tokens=4096, prefill_max_requests=None, schedule_policy='fcfs', enable_priority_scheduling=False, disable_priority_preemption=False, default_priority_value=None, abort_on_priority_when_disabled=False, schedule_low_priority_values_first=False, priority_scheduling_preemption_threshold=10, retraction_policy='length', schedule_conservativeness=1.0, page_size=64, c128_page_size=16, swa_full_tokens_ratio=0.8, disable_hybrid_swa_memory=False, radix_eviction_policy='lru', prefill_only_disable_kv_cache=False, disable_radix_cache=False, enable_page_major_kv_layout=False, enable_unified_memory=False, disable_chunked_prefix_cache=False, disable_overlap_schedule=False, num_continuous_decode_steps=1, scheduler_recv_interval=1, enable_mixed_chunk=False, nccl_port=None, dist_timeout=None, dist_init_addr=None, nnodes=1, node_rank=0, tp_size=4, dcp_size=1, pp_size=1, pp_max_micro_batch_size=None, pp_async_batch_depth=0, dp_size=1, load_balance_method='round_robin', attn_cp_size=1, moe_dp_size=1, dwdp_size=1, dcp_comm_backend='ag_rs', dcp_replicate_q_proj=None, enable_prefill_cp=False, cp_strategy=None, enable_dsa_cache_layer_split=False, enable_dsa_prefill_context_parallel=False, dsa_prefill_cp_mode='round-robin-split', enable_prefill_context_parallel=False, prefill_cp_mode='in-seq-split', enable_cp_decode_attn_tp=False, enable_dp_attention=False, enable_dp_attention_local_control_broadcast=False, enable_dp_lm_head=False, enable_attn_tp_input_scattered=False, disable_attn_tp_gather=False, enable_p2p_check=False, device='cuda', base_gpu_id=0, gpu_id_step=1, random_seed=744070596, mlx_enable_sampling=False, watchdog_timeout=300, soft_watchdog_timeout=None, sleep_on_idle=False, use_ray=False, custom_sigquit_handler=None, numa_node=None, gc_threshold=None, host='127.0.0.1', port=30000, fastapi_root_path='', smg_grpc_mode=False, grpc_mode=False, grpc_port=None, sidecar=None, sidecar_args=None, skip_server_warmup=True, warmups=None, enable_http2=False, http2_max_concurrent_streams=200, ssl_keyfile=None, ssl_certfile=None, ssl_ca_certs=None, ssl_keyfile_password=None, enable_ssl_refresh=False, api_key=None, admin_api_key=None, served_model_name='/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-FP8', weight_version='default', chat_template=None, hf_chat_template_name=None, completion_template=None, file_storage_path='sglang_storage', enable_cache_report=False, reasoning_parser=None, default_chat_template_kwargs=None, strip_thinking_cache=False, enable_strict_thinking=False, tool_call_parser=None, tool_server=None, sampling_defaults='model', asr_max_buffer_seconds=60, asr_max_concurrent_sessions=32, preferred_sampling_params=None, allow_auto_truncate=False, stream_interval=1, batch_notify_size=16, stream_response_default_include_usage=False, incremental_streaming_output=False, enable_streaming_session=False, enable_session_radix_cache=False, log_level='info', log_level_http=None, log_requests=False, log_requests_level=2, log_requests_format='text', log_requests_target=None, uvicorn_access_log_exclude_prefixes=[], crash_dump_folder=None, show_time_cost=False, enable_metrics=False, smg_http_sidecar_port=None, enable_mfu_metrics=False, enable_metrics_for_all_schedulers=False, load_snapshot_publish_interval=15, tokenizer_metrics_custom_labels_header='x-custom-labels', tokenizer_metrics_allowed_custom_labels=None, extra_metric_labels=None, bucket_time_to_first_token=None, bucket_inter_token_latency=None, bucket_e2e_request_latency=None, prompt_tokens_buckets=None, generation_tokens_buckets=None, gc_warning_threshold_secs=0.0, decode_log_interval=40, enable_request_time_stats_logging=False, kv_events_config=None, enable_forward_pass_metrics=False, forward_pass_metrics_worker_id='', forward_pass_metrics_ipc_name=None, enable_trace=False, trace_modules='request', otlp_traces_endpoint='localhost:4317', export_metrics_to_file=False, export_metrics_to_file_dir=None, stat_loggers=None, constrained_json_whitespace_pattern=None, constrained_json_disable_any_whitespace=False, attention_backend='flashinfer', decode_attention_backend=None, prefill_attention_backend=None, sampling_backend='flashinfer', grammar_backend='xgrammar', radix_cache_backend=None, mm_attention_backend=None, fp8_gemm_runner_backend='auto', fp4_gemm_runner_backend='auto', bf16_gemm_backend='auto', dsa_prefill_backend=None, dsa_decode_backend=None, dsa_paged_mqa_logits_backend='auto', dsa_topk_backend='sgl-kernel', disable_flashinfer_autotune=False, flashinfer_autotune_skip_ops=None, mamba_backend='triton', cuda_graph_config=CudaGraphConfig(decode=PhaseConfig(backend='disabled', max_bs=80, bs=[1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 72, 80], tc_compiler='eager', full_prefill_max_req=None, full_prefill_prefix_chunk_tokens=None), prefill=PhaseConfig(backend='disabled', max_bs=1024, bs=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024], tc_compiler='eager', full_prefill_max_req=None, full_prefill_prefix_chunk_tokens=None)), cuda_graph_backend_decode='disabled', cuda_graph_backend_prefill='disabled', cuda_graph_max_bs_decode=None, cuda_graph_max_bs_prefill=None, cuda_graph_bs_decode=None, cuda_graph_bs_prefill=None, cuda_graph_tc_compiler=None, disable_prefill_cuda_graph=False, disable_decode_cuda_graph=False, disable_cuda_graph=False, disable_cuda_graph_padding=False, enable_profile_cuda_graph=False, enable_cudagraph_gc=False, debug_cuda_graph=False, enable_layerwise_nvtx_marker=False, enable_nccl_nvls=False, enable_symm_mem=False, triton_attention_reduce_in_fp32=False, triton_attention_num_kv_splits=8, triton_attention_split_tile_size=None, flashinfer_mla_disable_ragged=False, enable_fused_qk_norm_rope=False, enable_precise_embedding_interpolation=False, enable_fused_moe_sum_all_reduce=False, enable_deepseek_v4_fp4_indexer=False, disable_custom_all_reduce=True, enable_mscclpp=False, enable_torch_symm_mem=False, enable_scattered_sconv=False, pre_warm_nccl=False, enable_quant_communications=False, enable_flashinfer_allreduce_fusion=False, enforce_disable_flashinfer_allreduce_fusion=False, flashinfer_allreduce_fusion_backend=None, enable_aiter_allreduce_fusion=False, enable_torch_compile=False, enable_torch_compile_debug_mode=False, torch_compile_max_bs=32, speculative_algorithm=None, speculative_draft_model_path=None, speculative_draft_model_revision=None, speculative_draft_load_format=None, speculative_num_steps=None, speculative_eagle_topk=None, speculative_num_draft_tokens=None, speculative_dflash_block_size=None, speculative_dspark_block_size=None, speculative_dspark_sps_table_path=None, speculative_dspark_confidence_sts_path=None, speculative_dspark_align_verify_tokens_to_graph_tier=False, speculative_accept_threshold_single=1.0, speculative_accept_threshold_acc=1.0, speculative_use_rejection_sampling=False, speculative_token_map=None, speculative_attention_mode='prefill', speculative_draft_attention_backend=None, speculative_draft_kv_cache_dtype=None, speculative_draft_window_size=None, speculative_moe_runner_backend='auto', speculative_moe_a2a_backend=None, speculative_draft_model_quantization=None, _speculative_draft_quantization_explicitly_set=False, speculative_skip_dp_mlp_sync=False, enable_multi_layer_eagle=False, speculative_adaptive=False, speculative_adaptive_config=None, decoupled_spec_bind_endpoint=None, decoupled_spec_connect_endpoints=None, decoupled_spec_rank=None, decoupled_spec_role='null', spec_trace_dir=None, speculative_ngram_min_bfs_breadth=1, speculative_ngram_max_bfs_breadth=10, speculative_ngram_match_type='BFS', speculative_ngram_max_trie_depth=18, speculative_ngram_capacity=10000000, speculative_ngram_external_corpus_path=None, speculative_ngram_external_sam_budget=0, speculative_ngram_external_corpus_max_tokens=10000000, ep_size=4, moe_a2a_backend='none', moe_runner_backend='auto', flashinfer_mxfp4_moe_precision='default', deepep_mode='auto', fuseep_mode=2, deepep_dispatcher_output_dtype='auto', ep_num_redundant_experts=0, ep_dispatch_algorithm=None, init_expert_location='trivial', enable_eplb=False, eplb_algorithm='auto', eplb_rebalance_num_iterations=1000, eplb_rebalance_layers_per_chunk=None, eplb_min_rebalancing_utilization_threshold=1.0, expert_distribution_recorder_mode=None, expert_distribution_recorder_buffer_size=1000, expert_balancedness_report_mode='off', deepep_config=None, moe_dense_tp_size=None, elastic_ep_backend=None, enable_elastic_expert_backup=False, mooncake_ib_device=None, enable_waterfill=False, ep_join_mode=None, ep_join_rank_offset=0, elastic_ep_initial_size=None, max_ep_size=None, elastic_ep_scale_timeout=600, elastic_ep_rejoin=False, disable_flashinfer_cutlass_moe_fp4_allgather=False, disable_shared_experts_fusion=False, enforce_shared_experts_fusion=False, max_mamba_cache_size=5, mamba_ssm_dtype=None, mamba_max_states_per_path=-1, enable_mamba_cache_stochastic_rounding=False, mamba_cache_philox_rounds=0, mamba_full_memory_ratio=0.9, mamba_radix_cache_strategy='extra_buffer', uses_mamba_radix_cache=True, mamba_track_interval=256, enable_int8_mamba_checkpoint=False, int8_mamba_ckpt_size=None, linear_attn_backend='triton', linear_attn_decode_backend=None, linear_attn_prefill_backend=None, ple_offload_embedding=True, linear_attn_verify_backend=None, enable_linear_replayssm=False, linear_replayssm_cache_len=16, enable_linear_replayssm_spec=False, enable_hierarchical_cache=False, hicache_ratio=2.0, hicache_size=0, hicache_write_policy='write_through', hicache_io_backend='kernel', hicache_mem_layout='page_first', hicache_storage_backend=None, hicache_storage_prefetch_policy='timeout', hicache_storage_backend_extra_config=None, enable_hisparse=False, hisparse_config=None, enable_broadcast_mm_inputs_process=False, enable_prefix_mm_cache=False, mm_enable_dp_encoder=False, mm_process_config={}, mm_processor_worker_num=1, mm_io_worker_num=0, allowed_media_domains=[], media_url_max_file_size_mb=64, mm_preprocess_cache_size_mb=None, trust_mm_content_hashes=False, limit_mm_data_per_request=None, enable_mm_global_cache=False, image_processor_backend='auto', mm_global_cache_backend='mooncake', disable_fast_image_processor=False, mm_feature_transport='cpu', keep_mm_feature_on_device=False, enable_lora=None, enable_lora_overlap_loading=None, max_lora_rank=None, lora_target_modules=None, lora_paths=None, max_loaded_loras=None, max_loras_per_batch=8, lora_eviction_policy='lru', lora_backend='csgmv', max_lora_chunk_size=16, experts_shared_outer_loras=None, lora_use_virtual_experts=False, lora_strict_loading=False, lora_drain_wait_threshold=0.0, enable_two_batch_overlap=False, enable_single_batch_overlap=False, tbo_token_distribution_threshold=0.48, cpu_offload_gb=11, offload_group_size=-1, offload_num_in_group=1, offload_prefetch_step=1, offload_mode='cpu', enable_lmcache=False, lmcache_config_file=None, enable_flexkv=False, flexkv_config_file=None, kt_weight_path=None, kt_method='AMXINT4', kt_cpuinfer=None, kt_threadpool_count=2, kt_num_gpu_experts=None, kt_max_deferred_experts_per_token=None, dllm_algorithm=None, dllm_algorithm_config=None, dllm_fdfo=True, disaggregation_mode='null', disaggregation_transfer_backend='mooncake', disaggregation_bootstrap_port=8998, disaggregation_ib_device=None, disaggregation_decode_enable_radix_cache=False, disaggregation_decode_enable_offload_kvcache=False, disaggregation_decode_retraction_backup=None, num_reserved_decode_tokens=512, disaggregation_decode_extra_slots=None, disaggregation_decode_polling_interval=1, optimistic_prefill_attempts=0, encoder_only=False, language_only=False, language_model_only=False, encoder_transfer_backend='zmq_to_scheduler', encoder_urls=[], encoder_bootstrap_port=8997, encoder_register_urls=[], enable_adaptive_dispatch_to_encoder=False, enable_pdmux=False, pdmux_config_path=None, sm_group_num=8, startup_weight_load_mode='serial', custom_weight_loader=[], weight_loader_disable_mmap=False, weight_loader_prefetch_checkpoints=False, weight_loader_prefetch_num_threads=4, weight_loader_drop_cache_after_load=True, remote_instance_weight_loader_seed_instance_ip=None, remote_instance_weight_loader_seed_instance_service_port=None, remote_instance_weight_loader_send_weights_group_ports=None, remote_instance_weight_loader_backend='nccl', remote_instance_weight_loader_start_seed_via_transfer_engine=False, engine_info_bootstrap_port=6789, modelexpress_config=None, download_dir=None, model_checksum=None, delete_ckpt_after_loading=False, decrypted_config_file=None, decrypted_draft_config_file=None, checkpoint_engine_wait_weights_before_ready=False, enable_prefill_delayer=False, prefill_delayer_max_delay_passes=30, prefill_delayer_token_usage_low_watermark=None, prefill_delayer_forward_passes_buckets=None, prefill_delayer_wait_seconds_buckets=None, prefill_delayer_queue_min_ratio=None, prefill_delayer_max_delay_ms=None, min_free_slots_delay=None, enable_deterministic_inference=False, rl_on_policy_target=None, kv_canary='none', kv_canary_real_data='none', kv_canary_sweep_interval=0, enable_dynamic_batch_tokenizer=False, dynamic_batch_tokenizer_batch_size=32, dynamic_batch_tokenizer_batch_timeout=0.002, enable_tokenizer_batch_encode=False, disable_tokenizer_batch_decode=False, debug_tensor_dump_output_folder=None, debug_tensor_dump_layers=None, debug_tensor_dump_input_file=None, enable_memory_saver=False, enable_weights_cpu_backup=False, enable_draft_weights_cpu_backup=False, enable_custom_logit_processor=False, enable_return_hidden_states=False, return_hidden_states_mode=None, enable_return_routed_experts=False, enable_return_indexer_topk=False, disable_outlines_disk_cache=False, enable_mis=False, weight_cache_mode='off', weight_cache_socket=None, weight_cache_timeout=1800, forward_hooks=None, msprobe_dump_config=None)
+W0827 11:33:39.425000 2531693 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0827 11:33:39.452000 2531693 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[2026-08-27 11:33:47 TP0 EP0] Ignore import error when loading sglang.srt.multimodal.processors.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:33:47 TP0 EP0] Multimodal data loading enabled with 16 worker threads (auto).
+W0827 11:33:47.781000 2531842 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0827 11:33:47.810000 2531842 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[2026-08-27 11:33:47 TP0 EP0] Init torch distributed begin.
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[2026-08-27 11:33:54 TP1 EP1] Ignore import error when loading sglang.srt.multimodal.processors.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:33:54 TP1 EP1] Multimodal data loading enabled with 16 worker threads (auto).
+[2026-08-27 11:33:54 TP1 EP1] Init torch distributed begin.
+W0827 11:33:55.777000 2532003 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0827 11:33:55.804000 2532003 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[2026-08-27 11:34:02 TP2 EP2] Ignore import error when loading sglang.srt.multimodal.processors.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:34:02 TP2 EP2] Multimodal data loading enabled with 16 worker threads (auto).
+[2026-08-27 11:34:02 TP2 EP2] Init torch distributed begin.
+W0827 11:34:03.971000 2532170 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0827 11:34:03.997000 2532170 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[2026-08-27 11:34:10 TP3 EP3] Ignore import error when loading sglang.srt.multimodal.processors.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:34:10 TP3 EP3] Multimodal data loading enabled with 16 worker threads (auto).
+[2026-08-27 11:34:10 TP3 EP3] Init torch distributed begin.
+[2026-08-27 11:34:10 TP0 EP0] sglang is using nccl==2.29.7
+[2026-08-27 11:34:11 TP0 EP0] Init torch distributed ends. elapsed=23.45 s, mem usage=0.15 GB
+[2026-08-27 11:34:11 TP2 EP2] Init torch distributed ends. elapsed=8.76 s, mem usage=0.15 GB
+[2026-08-27 11:34:11 TP3 EP3] Init torch distributed ends. elapsed=0.55 s, mem usage=0.15 GB
+[2026-08-27 11:34:11 TP1 EP1] Init torch distributed ends. elapsed=16.73 s, mem usage=0.15 GB
+[2026-08-27 11:34:12 TP3 EP3] Ignore import error when loading sglang.srt.models.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:34:12 TP2 EP2] Ignore import error when loading sglang.srt.models.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:34:12 TP0 EP0] Ignore import error when loading sglang.srt.models.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[2026-08-27 11:34:12 TP1 EP1] Ignore import error when loading sglang.srt.models.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+W0827 11:34:12.353000 2532436 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0827 11:34:12.381000 2532436 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[2026-08-27 11:34:12 TP3 EP3] Load weight begin. avail mem=23.04 GB
+[2026-08-27 11:34:12 TP2 EP2] Load weight begin. avail mem=23.04 GB
+[2026-08-27 11:34:12 TP0 EP0] Load weight begin. avail mem=23.04 GB
+[2026-08-27 11:34:12 TP1 EP1] Load weight begin. avail mem=23.04 GB
+[2026-08-27 11:34:12 TP0 EP0] Detected fp8 checkpoint.
+[2026-08-27 11:34:12 TP0 EP0] Serialized model initialization begin: TP rank 0/4
+[2026-08-27 11:34:12 TP0 EP0] Multimodal attention backend not set. Use triton_attn.
+[2026-08-27 11:34:12 TP0 EP0] Using triton_attn as multimodal attention backend.
+[2026-08-27 11:34:12 TP0 EP0] FlashInfer TRTLLM MoE deferred finalize is disabled (moe_runner_backend=auto, quant_method=Fp8MoEMethod).
+[2026-08-27 11:34:13 TP0 EP0] Qwen4 PLE host backend: pageable-row-staging (11.92 GiB on this TP rank)
+[2026-08-27 11:34:14 TP0 EP0] using attn output gate!
+[2026-08-27 11:34:14] Ignore import error when loading sglang.srt.multimodal.processors.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[2026-08-27 11:34:16] Ignore import error when loading sglang.srt.models.sarashina2_vision: cannot import name 'MultimodalDataItem' from 'sglang.srt.managers.mm_utils' (/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py)
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[2026-08-27 11:34:16] Multimodal data loading enabled with 16 worker threads (auto).
+[2026-08-27 11:34:16] Using default HuggingFace chat template with detected content format: openai
+[2026-08-27 11:34:17] Auto-detected template features: reasoning_config=ReasoningToggleConfig(toggle_param='enable_thinking', default_enabled=True, special_case=None, effort_kwarg=None), reasoning_parser=qwen3, tool_call_parser=qwen3_coder
+[2026-08-27 11:34:23 TP0 EP0] CPU offload budget reached: 11.00 GiB generic, 11.92 GiB model-specific host-resident (requested 11.00 GiB)
+[2026-08-27 11:34:23 TP0 EP0] CPU offload placement: 11.00 GiB generic, 11.92 GiB model-specific host-resident (generic budget 11.00 GiB)
+[2026-08-27 11:34:23 TP0 EP0] Serialized model initialization end: TP rank 0/4
+[2026-08-27 11:34:23 TP1 EP1] Serialized model initialization begin: TP rank 1/4
+[2026-08-27 11:34:23 TP1 EP1] Multimodal attention backend not set. Use triton_attn.
+[2026-08-27 11:34:23 TP1 EP1] Using triton_attn as multimodal attention backend.
+[2026-08-27 11:34:23 TP1 EP1] FlashInfer TRTLLM MoE deferred finalize is disabled (moe_runner_backend=auto, quant_method=Fp8MoEMethod).
+[2026-08-27 11:34:24 TP1 EP1] Qwen4 PLE host backend: pageable-row-staging (11.92 GiB on this TP rank)
+[2026-08-27 11:34:25 TP1 EP1] using attn output gate!
+[2026-08-27 11:34:33 TP1 EP1] CPU offload budget reached: 11.00 GiB generic, 11.92 GiB model-specific host-resident (requested 11.00 GiB)
+[2026-08-27 11:34:34 TP1 EP1] CPU offload placement: 11.00 GiB generic, 11.92 GiB model-specific host-resident (generic budget 11.00 GiB)
+[2026-08-27 11:34:34 TP1 EP1] Serialized model initialization end: TP rank 1/4
+[2026-08-27 11:34:34 TP2 EP2] Serialized model initialization begin: TP rank 2/4
+[2026-08-27 11:34:34 TP2 EP2] Multimodal attention backend not set. Use triton_attn.
+[2026-08-27 11:34:34 TP2 EP2] Using triton_attn as multimodal attention backend.
+[2026-08-27 11:34:34 TP2 EP2] FlashInfer TRTLLM MoE deferred finalize is disabled (moe_runner_backend=auto, quant_method=Fp8MoEMethod).
+[2026-08-27 11:34:35 TP2 EP2] Qwen4 PLE host backend: pageable-row-staging (11.92 GiB on this TP rank)
+[2026-08-27 11:34:36 TP2 EP2] using attn output gate!
+[2026-08-27 11:34:44 TP2 EP2] CPU offload budget reached: 11.00 GiB generic, 11.92 GiB model-specific host-resident (requested 11.00 GiB)
+[2026-08-27 11:34:44 TP2 EP2] CPU offload placement: 11.00 GiB generic, 11.92 GiB model-specific host-resident (generic budget 11.00 GiB)
+[2026-08-27 11:34:45 TP2 EP2] Serialized model initialization end: TP rank 2/4
+[2026-08-27 11:34:45 TP3 EP3] Serialized model initialization begin: TP rank 3/4
+[2026-08-27 11:34:45 TP3 EP3] Multimodal attention backend not set. Use triton_attn.
+[2026-08-27 11:34:45 TP3 EP3] Using triton_attn as multimodal attention backend.
+[2026-08-27 11:34:45 TP3 EP3] FlashInfer TRTLLM MoE deferred finalize is disabled (moe_runner_backend=auto, quant_method=Fp8MoEMethod).
+[2026-08-27 11:34:46 TP3 EP3] Qwen4 PLE host backend: pageable-row-staging (11.92 GiB on this TP rank)
+[2026-08-27 11:34:47 TP3 EP3] using attn output gate!
+[2026-08-27 11:34:55 TP3 EP3] CPU offload budget reached: 11.00 GiB generic, 11.92 GiB model-specific host-resident (requested 11.00 GiB)
+[2026-08-27 11:34:55 TP3 EP3] CPU offload placement: 11.00 GiB generic, 11.92 GiB model-specific host-resident (generic budget 11.00 GiB)
+[2026-08-27 11:34:56 TP3 EP3] Serialized model initialization end: TP rank 3/4
+Multi-thread loading shards:   0% Completed | 0/131 [00:00<?, ?it/s]Multi-thread loading shards:   1% Completed | 1/131 [00:39<1:25:26, 39.43s/it]Multi-thread loading shards:   2% Completed | 2/131 [00:41<37:13, 17.32s/it]  Multi-thread loading shards:   2% Completed | 3/131 [00:42<20:59,  9.84s/it]Multi-thread loading shards:   3% Completed | 4/131 [00:44<14:18,  6.76s/it]Multi-thread loading shards:   4% Completed | 5/131 [00:49<13:22,  6.37s/it]Multi-thread loading shards:   5% Completed | 6/131 [00:59<15:39,  7.51s/it]Multi-thread loading shards:   5% Completed | 7/131 [01:26<28:39, 13.87s/it]Multi-thread loading shards:   6% Completed | 8/131 [02:03<43:35, 21.27s/it]Multi-thread loading shards:   7% Completed | 9/131 [02:46<57:01, 28.04s/it]Multi-thread loading shards:   8% Completed | 10/131 [03:07<52:00, 25.79s/it]Multi-thread loading shards:   8% Completed | 11/131 [03:47<1:00:37, 30.31s/it]Multi-thread loading shards:   9% Completed | 12/131 [04:29<1:07:10, 33.87s/it]Multi-thread loading shards:  10% Completed | 13/131 [04:52<1:00:00, 30.51s/it]Multi-thread loading shards:  11% Completed | 14/131 [04:53<42:00, 21.55s/it]  Multi-thread loading shards:  11% Completed | 15/131 [04:53<29:17, 15.15s/it]Multi-thread loading shards:  12% Completed | 16/131 [04:54<20:40, 10.78s/it]Multi-thread loading shards:  14% Completed | 18/131 [04:54<10:58,  5.83s/it]Multi-thread loading shards:  15% Completed | 19/131 [04:54<08:15,  4.42s/it]Multi-thread loading shards:  16% Completed | 21/131 [04:54<04:46,  2.61s/it]Multi-thread loading shards:  18% Completed | 24/131 [04:55<02:30,  1.41s/it]Multi-thread loading shards:  20% Completed | 26/131 [04:55<01:47,  1.03s/it]Multi-thread loading shards:  21% Completed | 28/131 [04:56<01:26,  1.18it/s]Multi-thread loading shards:  22% Completed | 29/131 [04:57<01:40,  1.02it/s]Multi-thread loading shards:  23% Completed | 30/131 [04:58<01:25,  1.18it/s]Multi-thread loading shards:  24% Completed | 31/131 [04:59<01:40,  1.00s/it]Multi-thread loading shards:  24% Completed | 32/131 [05:00<01:25,  1.15it/s]Multi-thread loading shards:  25% Completed | 33/131 [05:00<01:10,  1.40it/s]Multi-thread loading shards:  26% Completed | 34/131 [05:02<01:29,  1.09it/s]Multi-thread loading shards:  27% Completed | 35/131 [05:04<02:21,  1.47s/it]Multi-thread loading shards:  27% Completed | 36/131 [05:06<02:14,  1.42s/it]Multi-thread loading shards:  28% Completed | 37/131 [05:24<09:39,  6.17s/it]Multi-thread loading shards:  29% Completed | 38/131 [07:12<55:41, 35.93s/it]Multi-thread loading shards:  30% Completed | 39/131 [07:18<41:53, 27.32s/it]Multi-thread loading shards:  31% Completed | 40/131 [07:29<33:56, 22.37s/it]Multi-thread loading shards:  31% Completed | 41/131 [07:36<26:42, 17.80s/it]Multi-thread loading shards:  32% Completed | 42/131 [07:47<23:19, 15.73s/it]Multi-thread loading shards:  33% Completed | 43/131 [07:52<18:28, 12.60s/it]Multi-thread loading shards:  34% Completed | 44/131 [08:03<17:45, 12.25s/it]Multi-thread loading shards:  34% Completed | 45/131 [08:09<14:46, 10.30s/it]Multi-thread loading shards:  35% Completed | 46/131 [08:20<14:47, 10.44s/it]Multi-thread loading shards:  36% Completed | 47/131 [08:24<11:56,  8.52s/it]Multi-thread loading shards:  37% Completed | 48/131 [08:37<13:33,  9.81s/it]Multi-thread loading shards:  37% Completed | 49/131 [08:43<11:56,  8.74s/it]Multi-thread loading shards:  38% Completed | 50/131 [08:53<12:21,  9.15s/it]Multi-thread loading shards:  39% Completed | 51/131 [08:59<10:56,  8.21s/it]Multi-thread loading shards:  40% Completed | 52/131 [09:14<13:29, 10.25s/it]Multi-thread loading shards:  40% Completed | 53/131 [09:21<12:09,  9.35s/it]Multi-thread loading shards:  41% Completed | 54/131 [09:36<13:54, 10.84s/it]Multi-thread loading shards:  42% Completed | 55/131 [09:42<11:48,  9.32s/it]Multi-thread loading shards:  43% Completed | 56/131 [09:52<12:01,  9.63s/it]Multi-thread loading shards:  44% Completed | 57/131 [09:58<10:37,  8.61s/it]Multi-thread loading shards:  44% Completed | 58/131 [10:08<10:51,  8.93s/it]Multi-thread loading shards:  45% Completed | 59/131 [10:13<09:25,  7.86s/it]Multi-thread loading shards:  46% Completed | 60/131 [10:17<08:03,  6.80s/it]Multi-thread loading shards:  47% Completed | 61/131 [10:31<10:12,  8.74s/it]Multi-thread loading shards:  47% Completed | 62/131 [10:39<09:50,  8.55s/it]Multi-thread loading shards:  48% Completed | 63/131 [10:48<09:43,  8.59s/it]Multi-thread loading shards:  49% Completed | 64/131 [10:55<09:11,  8.23s/it]Multi-thread loading shards:  50% Completed | 65/131 [11:04<09:25,  8.57s/it]Multi-thread loading shards:  50% Completed | 66/131 [11:12<08:51,  8.18s/it]Multi-thread loading shards:  51% Completed | 67/131 [11:22<09:35,  8.99s/it]Multi-thread loading shards:  52% Completed | 68/131 [11:30<08:51,  8.44s/it]Multi-thread loading shards:  53% Completed | 69/131 [11:41<09:30,  9.20s/it]Multi-thread loading shards:  53% Completed | 70/131 [11:47<08:28,  8.34s/it]Multi-thread loading shards:  54% Completed | 71/131 [11:56<08:41,  8.69s/it]Multi-thread loading shards:  55% Completed | 72/131 [12:03<07:51,  7.99s/it]Multi-thread loading shards:  56% Completed | 73/131 [12:13<08:30,  8.79s/it]Multi-thread loading shards:  56% Completed | 74/131 [12:19<07:25,  7.81s/it]Multi-thread loading shards:  57% Completed | 75/131 [12:30<08:06,  8.68s/it]Multi-thread loading shards:  58% Completed | 76/131 [12:37<07:29,  8.17s/it]Multi-thread loading shards:  59% Completed | 77/131 [12:47<07:50,  8.72s/it]Multi-thread loading shards:  60% Completed | 78/131 [12:55<07:33,  8.55s/it]Multi-thread loading shards:  60% Completed | 79/131 [13:04<07:29,  8.64s/it]Multi-thread loading shards:  61% Completed | 80/131 [13:11<06:54,  8.13s/it]Multi-thread loading shards:  62% Completed | 81/131 [13:20<07:02,  8.46s/it]Multi-thread loading shards:  63% Completed | 82/131 [13:27<06:31,  8.00s/it]Multi-thread loading shards:  63% Completed | 83/131 [13:38<07:11,  9.00s/it]Multi-thread loading shards:  64% Completed | 84/131 [13:43<06:10,  7.89s/it]Multi-thread loading shards:  65% Completed | 85/131 [13:55<06:47,  8.86s/it]Multi-thread loading shards:  66% Completed | 86/131 [14:05<07:07,  9.50s/it]Multi-thread loading shards:  66% Completed | 87/131 [14:16<07:07,  9.72s/it]Multi-thread loading shards:  67% Completed | 88/131 [14:22<06:15,  8.74s/it]Multi-thread loading shards:  68% Completed | 89/131 [14:33<06:31,  9.31s/it]Multi-thread loading shards:  69% Completed | 90/131 [14:40<05:49,  8.53s/it]Multi-thread loading shards:  69% Completed | 91/131 [14:49<05:54,  8.87s/it]Multi-thread loading shards:  70% Completed | 92/131 [14:56<05:25,  8.36s/it]Multi-thread loading shards:  71% Completed | 93/131 [15:06<05:32,  8.75s/it]Multi-thread loading shards:  72% Completed | 94/131 [15:13<05:03,  8.21s/it]Multi-thread loading shards:  73% Completed | 95/131 [15:23<05:17,  8.83s/it]Multi-thread loading shards:  73% Completed | 96/131 [15:29<04:36,  7.90s/it]Multi-thread loading shards:  74% Completed | 97/131 [15:41<05:06,  9.01s/it]Multi-thread loading shards:  75% Completed | 98/131 [15:46<04:22,  7.97s/it]Multi-thread loading shards:  76% Completed | 99/131 [15:57<04:46,  8.95s/it]Multi-thread loading shards:  76% Completed | 100/131 [16:03<04:04,  7.90s/it]Multi-thread loading shards:  77% Completed | 101/131 [16:13<04:21,  8.70s/it]Multi-thread loading shards:  78% Completed | 102/131 [16:21<04:01,  8.33s/it]Multi-thread loading shards:  79% Completed | 103/131 [16:31<04:11,  8.99s/it]Multi-thread loading shards:  79% Completed | 104/131 [16:37<03:32,  7.87s/it]Multi-thread loading shards:  80% Completed | 105/131 [16:49<03:56,  9.11s/it]Multi-thread loading shards:  81% Completed | 106/131 [16:54<03:22,  8.10s/it]Multi-thread loading shards:  82% Completed | 107/131 [17:05<03:35,  8.96s/it]Multi-thread loading shards:  82% Completed | 108/131 [17:12<03:10,  8.26s/it]Multi-thread loading shards:  83% Completed | 109/131 [17:21<03:09,  8.61s/it]Multi-thread loading shards:  84% Completed | 110/131 [17:27<02:42,  7.75s/it]Multi-thread loading shards:  85% Completed | 111/131 [17:39<02:56,  8.84s/it]Multi-thread loading shards:  85% Completed | 112/131 [17:46<02:40,  8.44s/it]Multi-thread loading shards:  86% Completed | 113/131 [17:56<02:42,  9.00s/it]Multi-thread loading shards:  87% Completed | 114/131 [18:02<02:16,  8.01s/it]Multi-thread loading shards:  88% Completed | 115/131 [18:13<02:22,  8.92s/it]Multi-thread loading shards:  89% Completed | 116/131 [18:20<02:04,  8.27s/it]Multi-thread loading shards:  89% Completed | 117/131 [18:31<02:06,  9.02s/it]Multi-thread loading shards:  90% Completed | 118/131 [18:36<01:41,  7.83s/it]Multi-thread loading shards:  91% Completed | 119/131 [18:48<01:50,  9.21s/it]Multi-thread loading shards:  92% Completed | 120/131 [18:55<01:34,  8.55s/it]Multi-thread loading shards:  92% Completed | 121/131 [19:05<01:30,  9.09s/it]Multi-thread loading shards:  93% Completed | 122/131 [19:06<00:59,  6.58s/it]Multi-thread loading shards:  94% Completed | 123/131 [19:07<00:38,  4.83s/it]Multi-thread loading shards:  95% Completed | 124/131 [19:07<00:24,  3.51s/it]Multi-thread loading shards:  95% Completed | 125/131 [19:09<00:17,  2.95s/it]Multi-thread loading shards:  96% Completed | 126/131 [19:10<00:11,  2.23s/it]Multi-thread loading shards:  97% Completed | 127/131 [19:10<00:07,  1.77s/it]Multi-thread loading shards:  98% Completed | 128/131 [19:11<00:04,  1.55s/it]Multi-thread loading shards:  98% Completed | 129/131 [19:12<00:02,  1.30s/it]Multi-thread loading shards:  99% Completed | 130/131 [19:29<00:05,  5.93s/it]Multi-thread loading shards: 100% Completed | 131/131 [19:32<00:00,  5.12s/it]Multi-thread loading shards: 100% Completed | 131/131 [19:32<00:00,  8.95s/it]
+[2026-08-27 11:54:35 TP3 EP3] Load weight end. elapsed=1223.26 s, type=Qwen4ExpForConditionalGeneration, quant=fp8, avail mem=1.87 GB, mem usage=21.17 GB.
+[2026-08-27 11:54:36 TP2 EP2] Load weight end. elapsed=1223.86 s, type=Qwen4ExpForConditionalGeneration, quant=fp8, avail mem=1.87 GB, mem usage=21.17 GB.
+[2026-08-27 11:54:40 TP1 EP1] Load weight end. elapsed=1228.28 s, type=Qwen4ExpForConditionalGeneration, quant=fp8, avail mem=1.87 GB, mem usage=21.17 GB.
+[2026-08-27 11:54:42 TP0 EP0] Load weight end. elapsed=1229.94 s, type=Qwen4ExpForConditionalGeneration, quant=fp8, avail mem=1.87 GB, mem usage=21.17 GB.
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_section', 'mrope_interleaved'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[2026-08-27 11:54:43 TP3 EP3] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-08-27 11:54:43 TP0 EP0] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-08-27 11:54:43 TP2 EP2] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-08-27 11:54:43 TP1 EP1] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-08-27 11:54:44 TP3 EP3] Mamba Cache is allocated. max_mamba_cache_size: 5, conv_state size: 0.00GB, ssm_state size: 0.16GB 
+[2026-08-27 11:54:44 TP1 EP1] Mamba Cache is allocated. max_mamba_cache_size: 5, conv_state size: 0.00GB, ssm_state size: 0.16GB 
+[2026-08-27 11:54:44 TP2 EP2] Mamba Cache is allocated. max_mamba_cache_size: 5, conv_state size: 0.00GB, ssm_state size: 0.16GB 
+[2026-08-27 11:54:44 TP0 EP0] Mamba Cache is allocated. max_mamba_cache_size: 5, conv_state size: 0.00GB, ssm_state size: 0.16GB 
+[2026-08-27 11:54:44 TP0 EP0] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 4096, K size: 0.02 GB, V size: 0.02 GB
+[2026-08-27 11:54:44 TP0 EP0] Memory pool end. avail mem=1.71 GB
+[2026-08-27 11:54:44 TP2 EP2] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 4096, K size: 0.02 GB, V size: 0.02 GB
+[2026-08-27 11:54:44 TP2 EP2] Memory pool end. avail mem=1.71 GB
+[2026-08-27 11:54:44 TP3 EP3] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 4096, K size: 0.02 GB, V size: 0.02 GB
+[2026-08-27 11:54:44 TP1 EP1] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 4096, K size: 0.02 GB, V size: 0.02 GB
+[2026-08-27 11:54:44 TP3 EP3] Memory pool end. avail mem=1.71 GB
+[2026-08-27 11:54:44 TP1 EP1] Memory pool end. avail mem=1.71 GB
+[2026-08-27 11:54:45 TP2 EP2] Using hybrid linear attention backend for hybrid GDN models.
+[2026-08-27 11:54:45 TP1 EP1] Using hybrid linear attention backend for hybrid GDN models.
+[2026-08-27 11:54:45 TP0 EP0] Linear attention kernel backend: decode=triton, prefill=triton, verify=triton
+[2026-08-27 11:54:45 TP0 EP0] Using hybrid linear attention backend for hybrid GDN models.
+[2026-08-27 11:54:45 TP0 EP0] GDN kernel dispatcher: decode=TritonGDNKernel, extend=TritonGDNKernel, verify=TritonGDNKernel packed_decode=True
+[2026-08-27 11:54:45 TP3 EP3] Using hybrid linear attention backend for hybrid GDN models.
+[2026-08-27 11:54:45 TP1 EP1] Using QSA for sparse full-attention layers.
+[2026-08-27 11:54:45 TP2 EP2] Using QSA for sparse full-attention layers.
+[2026-08-27 11:54:45 TP1 EP1] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-08-27 11:54:45 TP2 EP2] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-08-27 11:54:45 TP1 EP1] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-08-27 11:54:45 TP1 EP1] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False streaming_wrapped=False
+[2026-08-27 11:54:45 TP2 EP2] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-08-27 11:54:45 TP2 EP2] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False streaming_wrapped=False
+[2026-08-27 11:54:45 TP3 EP3] Using QSA for sparse full-attention layers.
+[2026-08-27 11:54:45 TP3 EP3] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-08-27 11:54:45 TP0 EP0] Using QSA for sparse full-attention layers.
+[2026-08-27 11:54:45 TP3 EP3] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-08-27 11:54:45 TP3 EP3] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False streaming_wrapped=False
+[2026-08-27 11:54:45 TP0 EP0] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-08-27 11:54:45 TP0 EP0] max_total_num_tokens=4096, chunked_prefill_size=1024, max_prefill_tokens=4096, max_running_requests=1, context_len=4096, available_gpu_mem=1.32 GB
+[2026-08-27 11:54:45 TP0 EP0] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-08-27 11:54:45 TP0 EP0] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False streaming_wrapped=False
+[2026-08-27 11:54:47] Engine startup timings (s): load_weight=1229.94, kv_cache_allocation=0.19, scheduler_e2e=1263.65, cuda_graph={prefill=0.00, decode=0.00, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=1274.86
+[2026-08-27 11:54:48] INFO:     Started server process [2531333]
+[2026-08-27 11:54:48] INFO:     Waiting for application startup.
+[2026-08-27 11:54:48] Using default chat sampling params from model generation config: {'temperature': 1.0, 'top_k': 20, 'top_p': 0.95}
+[2026-08-27 11:54:49] INFO:     Application startup complete.
+[2026-08-27 11:54:49] INFO:     Uvicorn running on http://127.0.0.1:30000 (Press CTRL+C to quit)
+[2026-08-27 11:54:50 TP2 EP2] Freezing GC in Scheduler process. gen0: 598->0, gen1: 1729->0, gen2: 1126870->0
+[2026-08-27 11:54:50 TP3 EP3] Freezing GC in Scheduler process. gen0: 598->0, gen1: 2488->0, gen2: 1126197->0
+[2026-08-27 11:54:50 TP1 EP1] Freezing GC in Scheduler process. gen0: 598->0, gen1: 0->0, gen2: 1128538->0
+[2026-08-27 11:54:50 TP0 EP0] Freezing GC in Scheduler process. gen0: 568->0, gen1: 3804->0, gen2: 1124944->0
+[2026-08-27 11:54:53] Freezing GC in Tokenizer Manager process. gen0: 442->0, gen1: 2813->0, gen2: 1066258->0
+[2026-08-27 11:54:53] INFO:     127.0.0.1:49888 - "POST /freeze_gc HTTP/1.1" 200 OK
+[2026-08-27 11:54:53] The server is fired up and ready to roll!
+[2026-08-27 11:54:53] Freezing GC in Detokenizer Manager process. gen0: 13->0, gen1: 2->0, gen2: 906584->0
+[2026-08-27 11:56:11 TP1 EP1] Triton kernel 'alloc_extend_kernel' took 1.68 s to compile after serving started. Serving-time compilation can stall the engine; pre-compile it during engine init.
+[2026-08-27 11:56:11 TP0 EP0] Triton kernel 'alloc_extend_kernel' took 1.68 s to compile after serving started. Serving-time compilation can stall the engine; pre-compile it during engine init.
+[2026-08-27 11:56:11 TP2 EP2] Triton kernel 'alloc_extend_kernel' took 1.68 s to compile after serving started. Serving-time compilation can stall the engine; pre-compile it during engine init.
+[2026-08-27 11:56:11 TP3 EP3] Triton kernel 'alloc_extend_kernel' took 1.68 s to compile after serving started. Serving-time compilation can stall the engine; pre-compile it during engine init.
+[2026-08-27 11:56:13 TP3 EP3] Scheduler hit an exception: Traceback (most recent call last):
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 5068, in run_scheduler_process
+    scheduler.run_event_loop()
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1708, in run_event_loop
+    dispatch_event_loop(self)
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 4916, in dispatch_event_loop
+    scheduler.event_loop_overlap()
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1806, in event_loop_overlap
+    batch_result = self.run_batch(batch)
+                   ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/nvtx_utils.py", line 109, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 3699, in run_batch
+    batch_result = self.model_worker.forward_batch_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/tp_worker.py", line 609, in forward_batch_generation
+    out = self.model_runner.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1544, in forward
+    output = self._forward_raw(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1731, in _forward_raw
+    ret = self.eager_runner.execute(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 213, in execute
+    return self._execute_extend(forward_batch, pp_proxy_tensors)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 348, in _execute_extend
+    ret = model_runner.model.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1777, in forward
+    output = super().forward(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen3_vl.py", line 1458, in forward
+    hidden_states = general_mm_embed_routine(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py", line 738, in general_mm_embed_routine
+    hidden_states = language_model(
+                    ^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1741, in forward
+    model_output = super().forward(
+                   ^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1689, in forward
+    hidden_states, residual = layer(
+                              ^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/offloader.py", line 199, in forward
+    output = functional_call(module, device_state, args=args, kwargs=kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/_functorch/functional_call.py", line 154, in functional_call
+    return nn.utils.stateless._functional_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 276, in _functional_call
+    with _reparametrize_module(
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 107, in _reparametrize_module
+    untied_parameters_and_buffers = _untie_named_tensors_map(
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 82, in _untie_named_tensors_map
+    raise ValueError(
+ValueError: functional_call got multiple values for keys ['linear_attn.A_log', 'linear_attn.attn.A_log'], which are tied. Consider using tie_weights=False
+
+[2026-08-27 11:56:13 TP1 EP1] Scheduler hit an exception: Traceback (most recent call last):
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 5068, in run_scheduler_process
+    scheduler.run_event_loop()
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1708, in run_event_loop
+    dispatch_event_loop(self)
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 4916, in dispatch_event_loop
+    scheduler.event_loop_overlap()
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1806, in event_loop_overlap
+    batch_result = self.run_batch(batch)
+                   ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/nvtx_utils.py", line 109, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 3699, in run_batch
+    batch_result = self.model_worker.forward_batch_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/tp_worker.py", line 609, in forward_batch_generation
+    out = self.model_runner.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1544, in forward
+    output = self._forward_raw(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1731, in _forward_raw
+    ret = self.eager_runner.execute(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 213, in execute
+    return self._execute_extend(forward_batch, pp_proxy_tensors)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 348, in _execute_extend
+    ret = model_runner.model.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1777, in forward
+    output = super().forward(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen3_vl.py", line 1458, in forward
+    hidden_states = general_mm_embed_routine(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py", line 738, in general_mm_embed_routine
+    hidden_states = language_model(
+                    ^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1741, in forward
+    model_output = super().forward(
+                   ^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1689, in forward
+    hidden_states, residual = layer(
+                              ^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/offloader.py", line 199, in forward
+    output = functional_call(module, device_state, args=args, kwargs=kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/_functorch/functional_call.py", line 154, in functional_call
+    return nn.utils.stateless._functional_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 276, in _functional_call
+    with _reparametrize_module(
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 107, in _reparametrize_module
+    untied_parameters_and_buffers = _untie_named_tensors_map(
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 82, in _untie_named_tensors_map
+    raise ValueError(
+ValueError: functional_call got multiple values for keys ['linear_attn.attn.dt_bias', 'linear_attn.dt_bias'], which are tied. Consider using tie_weights=False
+
+[2026-08-27 11:56:13 TP0 EP0] Scheduler hit an exception: Traceback (most recent call last):
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 5068, in run_scheduler_process
+    scheduler.run_event_loop()
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1708, in run_event_loop
+    dispatch_event_loop(self)
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 4916, in dispatch_event_loop
+    scheduler.event_loop_overlap()
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1806, in event_loop_overlap
+    batch_result = self.run_batch(batch)
+                   ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/nvtx_utils.py", line 109, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 3699, in run_batch
+    batch_result = self.model_worker.forward_batch_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/tp_worker.py", line 609, in forward_batch_generation
+    out = self.model_runner.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1544, in forward
+    output = self._forward_raw(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1731, in _forward_raw
+    ret = self.eager_runner.execute(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 213, in execute
+    return self._execute_extend(forward_batch, pp_proxy_tensors)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 348, in _execute_extend
+    ret = model_runner.model.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1777, in forward
+    output = super().forward(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen3_vl.py", line 1458, in forward
+    hidden_states = general_mm_embed_routine(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py", line 738, in general_mm_embed_routine
+    hidden_states = language_model(
+                    ^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1741, in forward
+    model_output = super().forward(
+                   ^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1689, in forward
+    hidden_states, residual = layer(
+                              ^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/offloader.py", line 199, in forward
+    output = functional_call(module, device_state, args=args, kwargs=kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/_functorch/functional_call.py", line 154, in functional_call
+    return nn.utils.stateless._functional_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 276, in _functional_call
+    with _reparametrize_module(
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 107, in _reparametrize_module
+    untied_parameters_and_buffers = _untie_named_tensors_map(
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 82, in _untie_named_tensors_map
+    raise ValueError(
+ValueError: functional_call got multiple values for keys ['linear_attn.A_log', 'linear_attn.attn.A_log'], which are tied. Consider using tie_weights=False
+
+[2026-08-27 11:56:13 TP2 EP2] Scheduler hit an exception: Traceback (most recent call last):
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 5068, in run_scheduler_process
+    scheduler.run_event_loop()
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1708, in run_event_loop
+    dispatch_event_loop(self)
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 4916, in dispatch_event_loop
+    scheduler.event_loop_overlap()
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 1806, in event_loop_overlap
+    batch_result = self.run_batch(batch)
+                   ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/nvtx_utils.py", line 109, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/scheduler.py", line 3699, in run_batch
+    batch_result = self.model_worker.forward_batch_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/tp_worker.py", line 609, in forward_batch_generation
+    out = self.model_runner.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1544, in forward
+    output = self._forward_raw(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/model_runner.py", line 1731, in _forward_raw
+    ret = self.eager_runner.execute(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 213, in execute
+    return self._execute_extend(forward_batch, pp_proxy_tensors)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/model_executor/runner/eager_runner.py", line 348, in _execute_extend
+    ret = model_runner.model.forward(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1777, in forward
+    output = super().forward(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen3_vl.py", line 1458, in forward
+    hidden_states = general_mm_embed_routine(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/managers/mm_utils.py", line 738, in general_mm_embed_routine
+    hidden_states = language_model(
+                    ^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1741, in forward
+    model_output = super().forward(
+                   ^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/models/qwen4_exp.py", line 1689, in forward
+    hidden_states, residual = layer(
+                              ^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/sglang-qwen38flashnext-local/python/sglang/srt/utils/offloader.py", line 199, in forward
+    output = functional_call(module, device_state, args=args, kwargs=kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/_functorch/functional_call.py", line 154, in functional_call
+    return nn.utils.stateless._functional_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 276, in _functional_call
+    with _reparametrize_module(
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 107, in _reparametrize_module
+    untied_parameters_and_buffers = _untie_named_tensors_map(
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/siton02/miniconda3/envs/sglang_qwen38/lib/python3.12/site-packages/torch/nn/utils/stateless.py", line 82, in _untie_named_tensors_map
+    raise ValueError(
+ValueError: functional_call got multiple values for keys ['linear_attn.A_log', 'linear_attn.attn.A_log'], which are tied. Consider using tie_weights=False
+
+[2026-08-27 11:56:13] SIGQUIT received. signum=None, frame=None. It usually means one child failed.
+[2026-08-27 11:56:13] Sleeping 5 seconds before crash diagnostics to let GPU activity settle.
+[rank2]:[W827 11:56:14.620367286 ProcessGroupNCCL.cpp:1624] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[rank0]:[W827 11:56:14.623261907 ProcessGroupNCCL.cpp:1624] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[rank1]:[W827 11:56:14.629648781 ProcessGroupNCCL.cpp:1624] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[rank3]:[W827 11:56:14.633718912 ProcessGroupNCCL.cpp:1624] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[2026-08-27 11:56:18] No live scheduler processes found; skipping py-spy and CUDA coredump.
+[2026-08-27 11:56:18] kill_process_tree called: parent_pid=2531333, include_parent=True, pid=2531333

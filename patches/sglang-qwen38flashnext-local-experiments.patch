@@ -1,0 +1,1312 @@
+diff --git a/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py b/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py
+index 8c1652526d..d0fd5192c5 100644
+--- a/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py
++++ b/python/sglang/kernels/ops/moe/fused_moe_triton_kernels.py
+@@ -13,6 +13,9 @@ from sglang.kernels.ops.quantization.fp8_kernel import (
+     scaled_fp8_quant,
+     sglang_per_token_group_quant_fp8,
+ )
++from sglang.kernels.ops.quantization.fp8_utils import (
++    use_fp8_e4b15_for_e4m3fn,
++)
+ from sglang.kernels.ops.quantization.int8_kernel import (
+     per_token_group_quant_int8,
+     per_token_quant_int8,
+@@ -88,6 +91,22 @@ def write_zeros_to_output(
+     tl.store(c_ptrs, accumulator, mask=c_mask)
+ 
+ 
++@triton.jit
++def fp8_e4m3fn_bytes_to_float32(value):
++    """Decode NVIDIA E4M3FN bytes without requiring native FP8 support."""
++    bits = value.to(tl.uint32)
++    sign = tl.where((bits & 0x80) != 0, -1.0, 1.0)
++    exponent = (bits >> 3) & 0xF
++    mantissa = bits & 0x7
++    mantissa_f = mantissa.to(tl.float32)
++
++    normal = (1.0 + mantissa_f * 0.125) * tl.exp2(
++        exponent.to(tl.float32) - 7.0
++    )
++    subnormal = mantissa_f * (1.0 / 512.0)
++    return sign * tl.where(exponent == 0, subnormal, normal)
++
++
+ @triton.jit
+ def fused_moe_kernel_gptq_awq(
+     # Pointers to matrices
+@@ -371,6 +390,7 @@ def fused_moe_kernel(
+     top_k: tl.constexpr,
+     compute_type: tl.constexpr,
+     use_fp8_w8a8: tl.constexpr,
++    use_fp8_w8a16: tl.constexpr,
+     use_int8_w8a8: tl.constexpr,
+     use_int8_w8a16: tl.constexpr,
+     per_channel_quant: tl.constexpr,
+@@ -495,7 +515,7 @@ def fused_moe_kernel(
+         )
+         b_scale = tl.load(b_scale_ptrs)
+ 
+-    if use_fp8_w8a8 or use_int8_w8a8:
++    if (use_fp8_w8a8 and not use_fp8_w8a16) or use_int8_w8a8:
+         # block-wise
+         if group_k > 0 and group_n > 0:
+             if a_desc is not None:
+@@ -522,6 +542,22 @@ def fused_moe_kernel(
+         else:
+             a_scale = tl.load(a_scale_ptr)
+             b_scale = tl.load(b_scale_ptr + off_experts)
++    elif use_fp8_w8a16:
++        if group_k > 0 and group_n > 0:
++            if BLOCK_SIZE_N > group_n:
++                offs_bsn = offs_bn // group_n
++            else:
++                offs_bsn = pid_n * BLOCK_SIZE_N // group_n
++            b_scale_ptrs = (
++                b_scale_ptr + off_experts * stride_bse + offs_bsn * stride_bsn
++            )
++        elif per_channel_quant:
++            b_scale_ptrs = (
++                b_scale_ptr + off_experts * stride_bse + offs_bn[None, :] * stride_bsn
++            )
++            b_scale = tl.load(b_scale_ptrs)
++        else:
++            b_scale = tl.load(b_scale_ptr + off_experts)
+ 
+     # -----------------------------------------------------------
+     # Iterate to compute a block of the C matrix.
+@@ -562,8 +598,18 @@ def fused_moe_kernel(
+         else:
+             b = tl.load(b_ptrs, mask=offs_k[:, None] < K - k_start, other=0.0)
+ 
++        if use_fp8_w8a16:
++            b = fp8_e4m3fn_bytes_to_float32(b)
++
+         # We accumulate along the K dimension.
+-        if use_int8_w8a16:
++        if use_fp8_w8a16:
++            if group_k > 0 and group_n > 0:
++                offs_ks = k_start // group_k
++                b_scale = tl.load(b_scale_ptrs + offs_ks * stride_bsk)
++                accumulator += tl.dot(a, (b * b_scale).to(compute_type))
++            else:
++                accumulator += tl.dot(a, b.to(compute_type))
++        elif use_int8_w8a16:
+             accumulator = tl.dot(a, b.to(compute_type), acc=accumulator)
+         elif use_fp8_w8a8 or use_int8_w8a8:
+             if group_k > 0 and group_n > 0:
+@@ -597,7 +643,10 @@ def fused_moe_kernel(
+     if swap_ab:
+         accumulator = tl.trans(accumulator, (1, 0))
+ 
+-    if use_int8_w8a16:
++    if use_fp8_w8a16:
++        if group_k == 0 or group_n == 0:
++            accumulator *= b_scale
++    elif use_int8_w8a16:
+         accumulator *= b_scale
+     elif use_fp8_w8a8 or use_int8_w8a8:
+         if group_k == 0 or group_n == 0:
+@@ -819,7 +868,13 @@ def invoke_fused_moe_kernel(
+         assert not lora_preserve_base
+         assert compute_type == tl.bfloat16
+ 
+-    if use_fp8_w8a8:
++    use_fp8_w8a16 = (
++        use_fp8_w8a8
++        and B.dtype == torch.float8_e4m3fn
++        and use_fp8_e4b15_for_e4m3fn(device=B.device.index)
++    )
++
++    if use_fp8_w8a8 and not use_fp8_w8a16:
+         swap_ab = should_enable_swap_ab(config["BLOCK_SIZE_M"], config["BLOCK_SIZE_N"])
+     else:
+         swap_ab = False
+@@ -827,7 +882,14 @@ def invoke_fused_moe_kernel(
+     padded_size = 0
+     if use_fp8_w8a8:
+         assert B_scale is not None
+-        if block_shape is None:
++        if use_fp8_w8a16:
++            assert A.dtype in (torch.float16, torch.bfloat16)
++            if block_shape is not None:
++                assert len(block_shape) == 2
++                block_n, block_k = block_shape[0], block_shape[1]
++                assert triton.cdiv(B.shape[-2], block_n) == B_scale.shape[-2]
++                assert triton.cdiv(B.shape[-1], block_k) == B_scale.shape[-1]
++        elif block_shape is None:
+             # activation tensor-wise fp8 quantization, dynamic or static
+             padded_size = padding_size
+             # activations apply per-token quantization when weights apply per-channel quantization by default
+@@ -877,6 +939,18 @@ def invoke_fused_moe_kernel(
+         assert A_scale is None
+         assert B_scale is None
+ 
++    if use_fp8_w8a16:
++        # Keep the checkpoint's compact E4M3FN bytes and decode each tile to
++        # BF16 inside the kernel. This is the weight-only path for Ampere,
++        # whose Tensor Cores do not natively accept NVIDIA FP8 operands.
++        a_use_tma = False
++        b_use_tma = False
++        kernel_a = A
++        kernel_b = B.view(torch.uint8)
++    else:
++        kernel_a = A
++        kernel_b = B
++
+     grid = lambda META: (
+         triton.cdiv(sorted_token_ids.shape[0], META["BLOCK_SIZE_M"])
+         * triton.cdiv(B.shape[1], META["BLOCK_SIZE_N"]),
+@@ -981,9 +1055,9 @@ def invoke_fused_moe_kernel(
+             b_desc = None
+ 
+         fused_moe_kernel[grid](
+-            A,
++            kernel_a,
+             a_desc,
+-            B,
++            kernel_b,
+             b_desc,
+             bias,
+             C,
+@@ -1018,6 +1092,7 @@ def invoke_fused_moe_kernel(
+             top_k=top_k,
+             compute_type=compute_type,
+             use_fp8_w8a8=use_fp8_w8a8,
++            use_fp8_w8a16=use_fp8_w8a16,
+             use_int8_w8a8=use_int8_w8a8,
+             use_int8_w8a16=use_int8_w8a16,
+             per_channel_quant=per_channel_quant,
+diff --git a/python/sglang/srt/layers/attention/qsa/sparse_attn.py b/python/sglang/srt/layers/attention/qsa/sparse_attn.py
+index 15e5af56c2..f73ad6ebfe 100644
+--- a/python/sglang/srt/layers/attention/qsa/sparse_attn.py
++++ b/python/sglang/srt/layers/attention/qsa/sparse_attn.py
+@@ -309,6 +309,148 @@ def sparse_gqa_fwd_interface_triton_ck(q, k, v, indices, cu_q, cu_k, kv_lens, sc
+     return out
+ 
+ 
++@triton.jit
++def _sparse_gqa_packed_decode(
++    q,
++    k,
++    v,
++    out,
++    cu_k,
++    kv_lens,
++    scale,
++    sq_m: tl.constexpr,
++    sq_h: tl.constexpr,
++    sq_d: tl.constexpr,
++    sk_n: tl.constexpr,
++    sk_h: tl.constexpr,
++    sk_d: tl.constexpr,
++    sv_n: tl.constexpr,
++    sv_h: tl.constexpr,
++    sv_d: tl.constexpr,
++    so_m: tl.constexpr,
++    so_h: tl.constexpr,
++    so_d: tl.constexpr,
++    NUM_KV_HEADS: tl.constexpr,
++    GROUP_SIZE: tl.constexpr,
++    BLOCK_M: tl.constexpr,
++    BLOCK_N: tl.constexpr,
++    HEAD_DIM: tl.constexpr,
++):
++    """Decode one query per request over compact, request-major K/V rows."""
++
++    batch_group = tl.program_id(0)
++    group = batch_group % NUM_KV_HEADS
++    batch = batch_group // NUM_KV_HEADS
++    k_start = tl.load(cu_k + batch).to(tl.int64)
++    kv_len = tl.load(kv_lens + batch).to(tl.int64)
++
++    offs_h = tl.arange(0, BLOCK_M)
++    offs_d = tl.arange(0, HEAD_DIM)
++    head_start = group * GROUP_SIZE
++    out_ptr = (
++        out
++        + batch * so_m
++        + (head_start + offs_h[:, None]) * so_h
++        + offs_d[None, :] * so_d
++    )
++    head_mask = (offs_h < GROUP_SIZE)[:, None]
++    if kv_len <= 0:
++        tl.store(out_ptr, 0.0, mask=head_mask)
++        return
++
++    q_values = tl.load(
++        q
++        + batch * sq_m
++        + (head_start + offs_h[:, None]) * sq_h
++        + offs_d[None, :] * sq_d,
++        mask=head_mask,
++        other=0.0,
++    )
++    q_values = (q_values * scale * 1.4426950408).to(q_values.dtype)
++    k_base = k + k_start * sk_n + group * sk_h
++    v_base = v + k_start * sv_n + group * sv_h
++    max_value = tl.full([BLOCK_M], -float("inf"), tl.float32)
++    normalizer = tl.zeros([BLOCK_M], tl.float32)
++    accumulator = tl.zeros([BLOCK_M, HEAD_DIM], tl.float32)
++    offs_n = tl.arange(0, BLOCK_N)
++    row_limit = ((kv_len + BLOCK_N - 1) // BLOCK_N) * BLOCK_N
++    for start in range(0, row_limit, BLOCK_N):
++        token = start + offs_n
++        valid = token < kv_len
++        keys = tl.load(
++            k_base + token[None, :] * sk_n + offs_d[:, None] * sk_d,
++            mask=valid[None, :],
++            other=0.0,
++        )
++        values = tl.load(
++            v_base + token[:, None] * sv_n + offs_d[None, :] * sv_d,
++            mask=valid[:, None],
++            other=0.0,
++        )
++        scores = tl.where(valid[None, :], tl.dot(q_values, keys), -float("inf"))
++        next_max = tl.maximum(max_value, tl.max(scores, 1))
++        alpha = tl.math.exp2(max_value - next_max)
++        probabilities = tl.math.exp2(scores - next_max[:, None])
++        accumulator = tl.dot(
++            probabilities.to(values.dtype), values, accumulator * alpha[:, None]
++        )
++        normalizer = normalizer * alpha + tl.sum(probabilities, 1)
++        max_value = next_max
++    tl.store(out_ptr, accumulator / normalizer[:, None], mask=head_mask)
++
++
++def sparse_gqa_packed_decode_triton(q, k, v, cu_k, kv_lens, scale):
++    """Triton fallback for packed sparse GQA decode on pre-Hopper NVIDIA GPUs.
++
++    ``k`` and ``v`` contain only selected, valid tokens, concatenated in
++    request order. ``cu_k`` points at each request's first row and
++    ``kv_lens`` gives its valid row count.  This avoids FA4 CuTe's Pack-GQA
++    layout compiler failure on SM8x and its head-dim-256 shared-memory
++    requirement, which exceeds the RTX 30-series per-block limit.
++    """
++
++    k, v, q = k.contiguous(), v.contiguous(), q.contiguous()
++    batch, num_q_heads, head_dim = q.shape
++    num_kv_heads = k.shape[1]
++    if num_q_heads % num_kv_heads != 0:
++        raise ValueError("query heads must be divisible by KV heads")
++    if cu_k.shape != (batch + 1,) or kv_lens.shape != (batch,):
++        raise ValueError("packed decode metadata does not match the query batch")
++    group_size = num_q_heads // num_kv_heads
++    block_m = max(16, triton.next_power_of_2(group_size))
++    block_n, warps, stages = _get_best_config(batch)
++    out = torch.empty_like(q)
++    _sparse_gqa_packed_decode[(batch * num_kv_heads,)](
++        q,
++        k,
++        v,
++        out,
++        cu_k,
++        kv_lens,
++        scale,
++        q.stride(0),
++        q.stride(1),
++        q.stride(2),
++        k.stride(0),
++        k.stride(1),
++        k.stride(2),
++        v.stride(0),
++        v.stride(1),
++        v.stride(2),
++        out.stride(0),
++        out.stride(1),
++        out.stride(2),
++        NUM_KV_HEADS=num_kv_heads,
++        GROUP_SIZE=group_size,
++        BLOCK_M=block_m,
++        BLOCK_N=block_n,
++        HEAD_DIM=head_dim,
++        num_warps=warps,
++        num_stages=stages,
++    )
++    return out
++
++
+ @triton.jit
+ def _fa2_valid_counts(
+     seq_lens,
+@@ -453,4 +595,5 @@ __all__ = [
+     "qwen_sparse_kv_extraction_compact_triton",
+     "sparse_gqa_fwd_interface_triton",
+     "sparse_gqa_fwd_interface_triton_ck",
++    "sparse_gqa_packed_decode_triton",
+ ]
+diff --git a/python/sglang/srt/layers/attention/qwen_sparse_attn_backend.py b/python/sglang/srt/layers/attention/qwen_sparse_attn_backend.py
+index 7758a88fea..b8e4d552b9 100644
+--- a/python/sglang/srt/layers/attention/qwen_sparse_attn_backend.py
++++ b/python/sglang/srt/layers/attention/qwen_sparse_attn_backend.py
+@@ -36,6 +36,7 @@ from sglang.srt.layers.attention.qsa.sparse_attn import (
+     qwen_sparse_valid_counts_triton,
+     sparse_gqa_fwd_interface_triton,
+     sparse_gqa_fwd_interface_triton_ck,
++    sparse_gqa_packed_decode_triton,
+ )
+ from sglang.srt.model_executor.forward_batch_info import ForwardMode
+ 
+@@ -69,12 +70,14 @@ def _resolve_flash_attn_varlen_func():
+     """The dense varlen kernel behind the packed sparse-decode fallback.
+ 
+     Classic flash_attn (FA2, Ampere/Hopper) is preferred when installed;
+-    flash-attn-4's cute interface serves the same call shape on Blackwell.
++    flash-attn-4's cute interface serves the same call shape on newer GPUs.
++    The returned backend tag lets SM8x avoid FA4 CuTe's unsupported Pack-GQA
++    and head-dim-256 kernel configurations while retaining FA2 when present.
+     """
+     try:
+         from flash_attn import flash_attn_varlen_func
+ 
+-        return flash_attn_varlen_func
++        return flash_attn_varlen_func, "fa2"
+     except ImportError:
+         pass
+     try:
+@@ -87,7 +90,7 @@ def _resolve_flash_attn_varlen_func():
+             # The cute interface returns (out, lse); lse is None here.
+             return output[0] if isinstance(output, tuple) else output
+ 
+-        return flash_attn_varlen_func
++        return flash_attn_varlen_func, "fa4_cute"
+     except ImportError as exc:
+         raise ImportError(
+             "QSA decode requires flash_attn (FA2) or flash-attn-4 "
+@@ -1688,7 +1691,9 @@ class QwenSparseAttnBackend(AttentionBackend):
+                 trtllm_decode,
+             )
+ 
+-        flash_attn_varlen_func = _resolve_flash_attn_varlen_func()
++        flash_attn_varlen_func, flash_attn_backend = (
++            _resolve_flash_attn_varlen_func()
++        )
+         batch, topk = topk_indices.shape
+         sequence_lens = metadata.sequence_lengths
+         if metadata.is_cuda_graph:
+@@ -1738,17 +1743,35 @@ class QwenSparseAttnBackend(AttentionBackend):
+             batch,
+             topk,
+         )
+-        output = flash_attn_varlen_func(
+-            q=q,
+-            k=packed_k,
+-            v=packed_v,
+-            cu_seqlens_q=cu_seqlens_q,
+-            cu_seqlens_k=cu_seqlens_k,
+-            max_seqlen_q=1,
+-            max_seqlen_k=topk,
+-            softmax_scale=layer.scaling,
+-            causal=True,
+-        )
++        if (
++            flash_attn_backend == "fa4_cute"
++            and torch.cuda.get_device_capability(q.device)[0] == 8
++        ):
++            # FA4 CuTe's default Pack-GQA layout fails to lower on SM86. Its
++            # unpacked head-dim-256 kernel then requests 128 KiB shared memory,
++            # above RTX 30-series' per-block limit. The K/V rows are already
++            # compact here, so the existing Triton GQA math can consume them
++            # directly without changing sparse selection or attention math.
++            output = sparse_gqa_packed_decode_triton(
++                q,
++                packed_k,
++                packed_v,
++                cu_seqlens_k,
++                valid_counts,
++                layer.scaling,
++            )
++        else:
++            output = flash_attn_varlen_func(
++                q=q,
++                k=packed_k,
++                v=packed_v,
++                cu_seqlens_q=cu_seqlens_q,
++                cu_seqlens_k=cu_seqlens_k,
++                max_seqlen_q=1,
++                max_seqlen_k=topk,
++                softmax_scale=layer.scaling,
++                causal=True,
++            )
+         return output.reshape(q.shape[0], -1)
+ 
+ 
+diff --git a/python/sglang/srt/layers/layernorm.py b/python/sglang/srt/layers/layernorm.py
+index c2a0ba5f72..092f99b457 100644
+--- a/python/sglang/srt/layers/layernorm.py
++++ b/python/sglang/srt/layers/layernorm.py
+@@ -1022,7 +1022,11 @@ class GemmaRMSNorm(BaseFusedOp):
+         assert param.size() == loaded_weight.size()
+         param.data.copy_(loaded_weight)
+         # Keep storage stable for CUDA graphs or fused paths that capture this buffer.
+-        torch.add(param.data, 1.0, out=self.gemma_weight)
++        # Generic CPU offload can move ``weight`` to host memory while this
++        # non-persistent derived buffer remains on the accelerator.  Copy first
++        # so that the in-place transform never mixes CPU and accelerator tensors.
++        self.gemma_weight.copy_(param.data)
++        self.gemma_weight.add_(1.0)
+ 
+     def _forward_impl(
+         self,
+diff --git a/python/sglang/srt/model_loader/loader.py b/python/sglang/srt/model_loader/loader.py
+index 123e5a03fb..f6ee5cc960 100644
+--- a/python/sglang/srt/model_loader/loader.py
++++ b/python/sglang/srt/model_loader/loader.py
+@@ -315,7 +315,7 @@ def _get_quantization_config(
+     return None
+ 
+ 
+-def _initialize_model(
++def _initialize_model_once(
+     model_config: ModelConfig,
+     load_config: LoadConfig,
+     quant_config: Optional[QuantizationConfig] = None,
+@@ -345,6 +345,53 @@ def _initialize_model(
+     return model_class(**kwargs)
+ 
+ 
++def _initialize_model(
++    model_config: ModelConfig,
++    load_config: LoadConfig,
++    quant_config: Optional[QuantizationConfig] = None,
++) -> nn.Module:
++    """Initialize a model, optionally serializing construction across TP ranks.
++
++    Large CPU-offloaded models can temporarily hold both model-specific host
++    weights and CUDA construction buffers.  Building every local TP rank at
++    once multiplies that transient peak.  The opt-in local mode constructs one
++    rank at a time over the TP CPU group, while leaving checkpoint loading and
++    normal execution unchanged.
++    """
++    serialize_tp_init = os.environ.get(
++        "SGLANG_SERIALIZE_MODEL_INIT_ACROSS_TP", ""
++    ).lower() in {"1", "true", "yes", "on"}
++    if not serialize_tp_init or not model_parallel_is_initialized():
++        return _initialize_model_once(model_config, load_config, quant_config)
++
++    parallel = get_parallel()
++    if parallel.tp_size <= 1:
++        return _initialize_model_once(model_config, load_config, quant_config)
++
++    model = None
++    for active_rank in range(parallel.tp_size):
++        parallel.tp_group.barrier()
++        if parallel.tp_rank == active_rank:
++            logger.info(
++                "Serialized model initialization begin: TP rank %d/%d",
++                active_rank,
++                parallel.tp_size,
++            )
++            model = _initialize_model_once(model_config, load_config, quant_config)
++            gc.collect()
++            if torch.cuda.is_available():
++                torch.cuda.empty_cache()
++            logger.info(
++                "Serialized model initialization end: TP rank %d/%d",
++                active_rank,
++                parallel.tp_size,
++            )
++        parallel.tp_group.barrier()
++
++    assert model is not None
++    return model
++
++
+ def _post_load_weights(model: nn.Module) -> None:
+     # Loaders that bypass `model.load_weights()` (dummy / sharded state / remote instance /
+     # remote fs) must trigger the model's post-load fixup explicitly; `model.load_weights()`
+@@ -2179,7 +2226,10 @@ class PreshardedModelLoader(DefaultModelLoader):
+                 and isinstance(weight, torch.nn.Parameter)
+                 and gemma_w.shape == weight.shape
+             ):
+-                torch.add(weight.data, 1.0, out=gemma_w)
++                # ``weight`` may be host-resident under generic CPU offload while
++                # the derived, non-persistent buffer stays on the accelerator.
++                gemma_w.copy_(weight.data)
++                gemma_w.add_(1.0)
+ 
+             attn = getattr(module, "attn", None)
+             conv1d = getattr(module, "conv1d", None)
+diff --git a/python/sglang/srt/models/qwen3_5.py b/python/sglang/srt/models/qwen3_5.py
+index 1f447f27c6..de3dbc03f7 100644
+--- a/python/sglang/srt/models/qwen3_5.py
++++ b/python/sglang/srt/models/qwen3_5.py
+@@ -581,6 +581,13 @@ class Qwen3_5GatedDeltaNet(nn.Module):
+             and ba.bias is None
+         ):
+             return
++        # OffloaderV1 applies its byte budget per parameter, so the cutoff can
++        # leave these sibling projections on different devices (or both on
++        # CPU).  The fused path bypasses the individual modules' offload
++        # wrappers and therefore must only be built when both source weights
++        # are already accelerator-resident.
++        if not (qkvz.weight.is_cuda and ba.weight.is_cuda):
++            return
+         fused = torch.cat([qkvz.weight.data, ba.weight.data], dim=0).contiguous()
+         self._fused_in_proj_qkvz_width = qkvz.weight.shape[0]
+         qkvz.weight.data = fused[: self._fused_in_proj_qkvz_width]
+diff --git a/python/sglang/srt/models/qwen4_exp.py b/python/sglang/srt/models/qwen4_exp.py
+index 93b552ee1c..b2b9046d76 100644
+--- a/python/sglang/srt/models/qwen4_exp.py
++++ b/python/sglang/srt/models/qwen4_exp.py
+@@ -1,6 +1,7 @@
+ """Inference-only Qwen4-Exp (text + VL) on the Qwen3.5 backbone."""
+ 
+ import math
++import os
+ from contextlib import nullcontext
+ from typing import Any, Iterable, Optional, Set, Tuple
+ 
+@@ -748,10 +749,13 @@ def _gather_ple_embedding_from_pinned_kernel(
+ 
+ 
+ class Qwen4ExpPinnedHostEmbedding(VocabParallelEmbedding):
+-    """PLE table read directly from pinned host memory.
++    """PLE table stored in host memory.
+ 
+     The table stays in its checkpoint storage dtype (fp8 with a per-tensor
+-    weight_scale for fp8 checkpoints, bf16 otherwise); gathers emit bf16.
++    weight_scale for fp8 checkpoints, bf16 otherwise); gathers emit bf16. The
++    default backend uses UVA over pinned memory. A local opt-in backend keeps
++    the giant table pageable and copies only requested rows through a small
++    pinned staging buffer, avoiding multi-rank page-lock pressure.
+     """
+ 
+     _COPIED_ATTRIBUTES = (
+@@ -795,24 +799,35 @@ class Qwen4ExpPinnedHostEmbedding(VocabParallelEmbedding):
+         self.quant_method = None
+ 
+         source_weight = embedding.weight
++        self._pageable_host = os.environ.get(
++            "SGLANG_QWEN4_PLE_PAGEABLE_HOST", ""
++        ).lower() in {"1", "true", "yes", "on"}
+         cpu_weight = nn.Parameter(
+             torch.empty(
+                 source_weight.shape,
+                 dtype=source_weight.dtype,
+                 device="cpu",
+-                pin_memory=True,
++                pin_memory=not self._pageable_host,
+             ),
+             requires_grad=False,
+         )
+         for name, value in vars(source_weight).items():
+             setattr(cpu_weight, name, value)
+         cpu_weight.weight_loader = self.weight_loader
++        # This model-specific host table must neither consume the generic
++        # offload budget nor be staged wholesale during a layer forward.
++        cpu_weight._sglang_keep_cpu_resident = True
+         self.register_parameter("weight", cpu_weight)
+         # The scale is tiny; keep it with the model instead of offloading it
+         # with the table.
+         self.register_buffer("weight_scale", embedding.weight_scale, persistent=True)
+         del embedding.weight
+         self._block_d = triton.next_power_of_2(self.embedding_dim)
++        logger.info(
++            "Qwen4 PLE host backend: %s (%.2f GiB on this TP rank)",
++            "pageable-row-staging" if self._pageable_host else "pinned-UVA",
++            cpu_weight.numel() * cpu_weight.element_size() / 1024**3,
++        )
+ 
+     def allocate_output(
+         self, shape: Tuple[int, ...], device: torch.device
+@@ -846,18 +861,40 @@ class Qwen4ExpPinnedHostEmbedding(VocabParallelEmbedding):
+ 
+         flat_ids = input_ids.reshape(-1).long()
+         if flat_ids.numel():
+-            _gather_ple_embedding_from_pinned_kernel[(flat_ids.numel(),)](
+-                self.weight.data_ptr(),
+-                flat_ids,
+-                output,
+-                embedding_dim=self.embedding_dim,
+-                tp_vocab_start=self.shard_indices.org_vocab_start_index,
+-                tp_vocab_end=self.shard_indices.org_vocab_end_index,
+-                is_fp8=self.weight.dtype == torch.float8_e4m3fn,
+-                BLOCK_D=self._block_d,
+-            )
++            if self._pageable_host:
++                self._gather_pageable(flat_ids, output)
++            else:
++                _gather_ple_embedding_from_pinned_kernel[(flat_ids.numel(),)](
++                    self.weight.data_ptr(),
++                    flat_ids,
++                    output,
++                    embedding_dim=self.embedding_dim,
++                    tp_vocab_start=self.shard_indices.org_vocab_start_index,
++                    tp_vocab_end=self.shard_indices.org_vocab_end_index,
++                    is_fp8=self.weight.dtype == torch.float8_e4m3fn,
++                    BLOCK_D=self._block_d,
++                )
+         return output
+ 
++    def _gather_pageable(
++        self, flat_ids: torch.Tensor, output: torch.Tensor
++    ) -> None:
++        ids_cpu = flat_ids.to(device="cpu", non_blocking=False)
++        tp_start = self.shard_indices.org_vocab_start_index
++        tp_end = self.shard_indices.org_vocab_end_index
++        in_range = (ids_cpu >= tp_start) & (ids_cpu < tp_end)
++        host_output = torch.zeros(
++            (flat_ids.numel(), self.embedding_dim),
++            dtype=torch.bfloat16,
++            device="cpu",
++            pin_memory=True,
++        )
++        if bool(in_range.any()):
++            local_ids = ids_cpu[in_range] - tp_start
++            rows = self.weight.index_select(0, local_ids).to(torch.bfloat16)
++            host_output[in_range] = rows
++        output.view(-1, self.embedding_dim).copy_(host_output, non_blocking=True)
++
+     def reduce(self, output: torch.Tensor) -> torch.Tensor:
+         if self.tp_size > 1 and not get_attn_tp_context().input_scattered:
+             if self.use_attn_tp_group:
+diff --git a/python/sglang/srt/server_args.py b/python/sglang/srt/server_args.py
+index ff6169366d..86bb262d15 100644
+--- a/python/sglang/srt/server_args.py
++++ b/python/sglang/srt/server_args.py
+@@ -3786,13 +3786,11 @@ class ServerArgs:
+         self._handle_offload_compatibility()
+ 
+     def _handle_offload_compatibility(self):
+-        if self.ple_offload_embedding and (
+-            self.cpu_offload_gb > 0 or self.offload_group_size > 0
+-        ):
++        if self.ple_offload_embedding and self.offload_group_size > 0:
+             raise ValueError(
+                 "--ple-offload-embedding cannot be combined with "
+-                "--cpu-offload-gb or --offload-group-size: generic layer offload "
+-                "would stage the pinned PLE embedding back to the device."
++                "--offload-group-size: grouped offload does not preserve "
++                "model-specific pinned host parameters."
+             )
+ 
+     def _handle_moe_runner_backend_alias(self):
+diff --git a/python/sglang/srt/utils/offloader.py b/python/sglang/srt/utils/offloader.py
+index 2e72b3c061..e7e364176f 100644
+--- a/python/sglang/srt/utils/offloader.py
++++ b/python/sglang/srt/utils/offloader.py
+@@ -1,6 +1,7 @@
+ import logging
+ import os
+ from abc import ABC
++from itertools import chain
+ from typing import Callable, Generator, List, Optional
+ 
+ import torch
+@@ -23,6 +24,8 @@ from sglang.srt.utils.host_shared_memory import (
+ 
+ logger = logging.getLogger(__name__)
+ 
++_KEEP_CPU_RESIDENT_ATTR = "_sglang_keep_cpu_resident"
++
+ _SubmoduleAccessor = Callable[[torch.nn.Module], torch.nn.Module]
+ _WhitelistParamNamesCreator = Callable[[torch.nn.Module], List[str]]
+ 
+@@ -86,6 +89,9 @@ class OffloaderV1(BaseOffloader):
+     def __init__(self, cpu_offload_max_bytes: int):
+         self._cpu_offload_bytes = 0
+         self._cpu_offload_max_bytes = cpu_offload_max_bytes
++        self._keep_cpu_bytes = 0
++        self._keep_cpu_parameter_ids = set()
++        self._budget_reported = False
+ 
+     def wrap_modules(
+         self,
+@@ -93,10 +99,29 @@ class OffloaderV1(BaseOffloader):
+         submodule_accessor: Optional[_SubmoduleAccessor] = None,
+         whitelist_param_names_creator: Optional[_WhitelistParamNamesCreator] = None,
+     ):
+-        return [self.maybe_offload_to_cpu(module) for module in all_modules_generator]
++        modules = [
++            self.maybe_offload_to_cpu(module) for module in all_modules_generator
++        ]
++        logger.info(
++            "CPU offload placement: %.2f GiB generic, %.2f GiB model-specific "
++            "host-resident (generic budget %.2f GiB)",
++            self._cpu_offload_bytes / 1024**3,
++            self._keep_cpu_bytes / 1024**3,
++            self._cpu_offload_max_bytes / 1024**3,
++        )
++        return modules
+ 
+     def maybe_offload_to_cpu(self, module: torch.nn.Module) -> torch.nn.Module:
+-        if (params := next(module.parameters(), None)) is None:
++        parameters = list(module.parameters())
++        params = next(
++            (
++                p
++                for p in parameters
++                if not getattr(p, _KEEP_CPU_RESIDENT_ATTR, False)
++            ),
++            None,
++        )
++        if params is None:
+             return module
+ 
+         device = params.device
+@@ -110,13 +135,30 @@ class OffloaderV1(BaseOffloader):
+         pin_memory = is_pin_memory_available()
+         # offload parameters to CPU
+         # use pin_memory if possible, which helps cudagraph capture speed
++        keep_cpu_state_names = {
++            name
++            for name, value in module.named_parameters(remove_duplicate=False)
++            if getattr(value, _KEEP_CPU_RESIDENT_ATTR, False)
++        }
++        for p in parameters:
++            if (
++                getattr(p, _KEEP_CPU_RESIDENT_ATTR, False)
++                and id(p) not in self._keep_cpu_parameter_ids
++            ):
++                self._keep_cpu_parameter_ids.add(id(p))
++                self._keep_cpu_bytes += p.numel() * p.element_size()
+         offloaded_parameters = False
+-        for p in module.parameters():
++        for p in parameters:
+             if self._cpu_offload_bytes >= self._cpu_offload_max_bytes:
+                 # we use per-parameter offloading
+                 # one module might have some parameters offloaded and some not
+                 break
+ 
++            if getattr(p, _KEEP_CPU_RESIDENT_ATTR, False):
++                continue
++            if p.device == torch.device("cpu"):
++                continue
++
+             # `torch.empty_like` does not support `pin_memory` argument
+             cpu_data = torch.empty_strided(
+                 size=p.data.size(),
+@@ -130,21 +172,55 @@ class OffloaderV1(BaseOffloader):
+             p.data = cpu_data
+             self._cpu_offload_bytes += p.data.numel() * p.data.element_size()
+             offloaded_parameters = True
++            if (
++                not self._budget_reported
++                and self._cpu_offload_bytes >= self._cpu_offload_max_bytes
++            ):
++                self._budget_reported = True
++                logger.info(
++                    "CPU offload budget reached: %.2f GiB generic, %.2f GiB "
++                    "model-specific host-resident (requested %.2f GiB)",
++                    self._cpu_offload_bytes / 1024**3,
++                    self._keep_cpu_bytes / 1024**3,
++                    self._cpu_offload_max_bytes / 1024**3,
++                )
+ 
+         if offloaded_parameters:
+             original_forward = module.forward
++            state_aliases = {}
++            canonical_name_by_tensor_id = {}
++            for name, value in chain(
++                module.named_parameters(remove_duplicate=False),
++                module.named_buffers(remove_duplicate=False),
++            ):
++                canonical_name = canonical_name_by_tensor_id.setdefault(
++                    id(value), name
++                )
++                state_aliases[name] = canonical_name
+ 
+             def forward(*args, **kwargs):
+                 module.forward = original_forward
+-                device_state = {
+-                    # here we blindly call `to(device)`
+-                    # if the parameter is already on the device, it will be a no-op
+-                    k: v.to(device, non_blocking=True)
+-                    for k, v in module.state_dict().items()
+-                }
+-                output = functional_call(module, device_state, args=args, kwargs=kwargs)
+-                module.forward = forward
+-                return output
++                try:
++                    device_state = {}
++                    moved_aliases = {}
++                    for name, value in module.state_dict().items():
++                        if name in keep_cpu_state_names:
++                            continue
++                        alias = state_aliases.get(name, name)
++                        if alias not in moved_aliases:
++                            # If the tensor is already on the target device,
++                            # ``to`` is a no-op. Cache by the original module
++                            # tensor identity so tied state_dict paths receive
++                            # the exact same replacement Tensor object.
++                            moved_aliases[alias] = value.to(
++                                device, non_blocking=True
++                            )
++                        device_state[name] = moved_aliases[alias]
++                    return functional_call(
++                        module, device_state, args=args, kwargs=kwargs
++                    )
++                finally:
++                    module.forward = forward
+ 
+             module.forward = forward
+ 
+diff --git a/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload.py b/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload.py
+index db1be25fa2..9e27030593 100644
+--- a/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload.py
++++ b/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload.py
+@@ -4,16 +4,23 @@ import pytest
+ import torch
+ from torch import nn
+ 
+-from sglang.srt.layers.quantization.unquant import UnquantizedEmbeddingMethod
++from sglang.srt.layers.layernorm import GemmaRMSNorm
++from sglang.srt.layers.quantization.unquant import (
++    UnquantizedEmbeddingMethod,
++    UnquantizedLinearMethod,
++)
+ from sglang.srt.layers.vocab_parallel_embedding import (
+     VocabParallelEmbeddingShardIndices,
+ )
++from sglang.srt.models import qwen3_5 as qwen3_5_module
+ from sglang.srt.models import qwen4_exp as qwen4_exp_module
++from sglang.srt.models.qwen3_5 import Qwen3_5GatedDeltaNet
+ from sglang.srt.models.qwen4_exp import (
+     Qwen4ExpPinnedHostEmbedding,
+     Qwen4ExpPLELayer,
+ )
+ from sglang.srt.utils import set_weight_attrs
++from sglang.srt.utils.offloader import OffloaderV1
+ from sglang.test.ci.ci_register import register_cuda_ci
+ 
+ register_cuda_ci(est_time=45, stage="base-b", runner_config="1-gpu-small")
+@@ -71,6 +78,7 @@ def _make_source_embedding(
+         num_embeddings_padded=org_vocab_size + num_added_embeddings,
+         shard_indices=shard_indices,
+         embedding_dim=embedding_dim,
++        weight_scale=torch.ones(1, dtype=torch.bfloat16, device="cuda"),
+         quant_method=UnquantizedEmbeddingMethod(),
+         num_embeddings_per_partition=local_rows,
+         num_org_embeddings_per_partition=local_rows,
+@@ -148,6 +156,30 @@ def test_qwen4_ple_pinned_gather_empty_input():
+     assert actual.numel() == 0
+ 
+ 
++@pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float8_e4m3fn])
++def test_qwen4_ple_pageable_host_gather(monkeypatch, dtype):
++    monkeypatch.setenv("SGLANG_QWEN4_PLE_PAGEABLE_HOST", "1")
++    embedding_dim = 13
++    offloaded = Qwen4ExpPinnedHostEmbedding(
++        _make_source_embedding(dtype=dtype, embedding_dim=embedding_dim)
++    )
++    rows = (
++        torch.arange(8 * embedding_dim, dtype=torch.float32, device="cuda")
++        .reshape(8, embedding_dim)
++        .to(dtype)
++    )
++    offloaded.weight_loader(offloaded.weight, rows)
++
++    ids = torch.tensor([[0, 7, 3], [4, 1, 6]], device="cuda")
++    expected = rows.index_select(0, ids.flatten()).reshape(
++        *ids.shape, embedding_dim
++    ).to(torch.bfloat16)
++    actual = offloaded(ids)
++
++    assert not offloaded.weight.is_pinned()
++    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
++
++
+ def test_qwen4_ple_pinned_embedding_rejects_unsupported_weights():
+     with pytest.raises(TypeError, match="requires bfloat16"):
+         Qwen4ExpPinnedHostEmbedding(_make_source_embedding(dtype=torch.float16))
+@@ -155,6 +187,157 @@ def test_qwen4_ple_pinned_embedding_rejects_unsupported_weights():
+         Qwen4ExpPinnedHostEmbedding(_make_source_embedding(num_added_embeddings=1))
+ 
+ 
++def test_generic_cpu_offload_preserves_pinned_ple_parameter():
++    class MixedHostModule(nn.Module):
++        def __init__(self):
++            super().__init__()
++            self.gpu_weight = nn.Parameter(
++                torch.tensor([2.0], device="cuda"), requires_grad=False
++            )
++            self.host_weight = nn.Parameter(
++                torch.tensor([3.0], device="cpu", pin_memory=True),
++                requires_grad=False,
++            )
++            self.host_weight._sglang_keep_cpu_resident = True
++
++        def forward(self, x):
++            assert self.host_weight.device.type == "cpu"
++            return x * self.gpu_weight + self.host_weight.to(x.device)
++
++    module = MixedHostModule()
++    host_pointer = module.host_weight.data_ptr()
++    wrapped = OffloaderV1(cpu_offload_max_bytes=1024).maybe_offload_to_cpu(module)
++
++    assert wrapped.gpu_weight.device.type == "cpu"
++    assert wrapped.host_weight.device.type == "cpu"
++    assert wrapped.host_weight.is_pinned()
++    assert wrapped.host_weight.data_ptr() == host_pointer
++    torch.testing.assert_close(
++        wrapped(torch.tensor([4.0], device="cuda")),
++        torch.tensor([11.0], device="cuda"),
++    )
++
++
++def test_generic_cpu_offload_preserves_tied_parameter_aliases():
++    class TiedParameterModule(nn.Module):
++        def __init__(self):
++            super().__init__()
++            self.weight = nn.Parameter(
++                torch.tensor([2.0], device="cuda"), requires_grad=False
++            )
++            self.alias = nn.Module()
++            self.alias.weight = self.weight
++
++        def forward(self, x):
++            return x * self.weight + x * self.alias.weight
++
++    module = TiedParameterModule()
++    wrapped = OffloaderV1(cpu_offload_max_bytes=1024).maybe_offload_to_cpu(module)
++
++    assert wrapped.weight is wrapped.alias.weight
++    assert wrapped.weight.device.type == "cpu"
++    torch.testing.assert_close(
++        wrapped(torch.tensor([3.0], device="cuda")),
++        torch.tensor([12.0], device="cuda"),
++    )
++
++
++def test_gemma_rmsnorm_weight_loader_with_generic_cpu_offload():
++    layer = GemmaRMSNorm(16).to(device="cuda", dtype=torch.bfloat16)
++    wrapped = OffloaderV1(
++        cpu_offload_max_bytes=layer.weight.numel() * layer.weight.element_size()
++    ).maybe_offload_to_cpu(layer)
++
++    assert wrapped.weight.device.type == "cpu"
++    assert wrapped.gemma_weight.device.type == "cuda"
++
++    loaded_weight = torch.linspace(
++        -0.5, 0.5, wrapped.weight.numel(), dtype=wrapped.weight.dtype
++    )
++    wrapped.weight.weight_loader(wrapped.weight, loaded_weight)
++
++    torch.testing.assert_close(wrapped.weight, loaded_weight, rtol=0, atol=0)
++    torch.testing.assert_close(
++        wrapped.gemma_weight,
++        loaded_weight.to("cuda") + 1,
++        rtol=0,
++        atol=0,
++    )
++
++
++@pytest.mark.parametrize(
++    ("qkvz_device", "ba_device"),
++    [("cpu", "cuda"), ("cuda", "cpu"), ("cpu", "cpu")],
++)
++def test_gated_delta_fused_in_proj_skips_cpu_offloaded_weights(
++    monkeypatch, qkvz_device, ba_device
++):
++    def make_proj(device):
++        return SimpleNamespace(
++            weight=nn.Parameter(
++                torch.arange(12, dtype=torch.bfloat16, device=device).reshape(3, 4),
++                requires_grad=False,
++            ),
++            bias=None,
++            quant_method=UnquantizedLinearMethod(),
++        )
++
++    layer = Qwen3_5GatedDeltaNet.__new__(Qwen3_5GatedDeltaNet)
++    nn.Module.__init__(layer)
++    layer.in_proj_qkvz = make_proj(qkvz_device)
++    layer.in_proj_ba = make_proj(ba_device)
++    layer._fused_in_proj_weight = None
++    layer._fused_in_proj_qkvz_width = 0
++    qkvz_pointer = layer.in_proj_qkvz.weight.data_ptr()
++    ba_pointer = layer.in_proj_ba.weight.data_ptr()
++    monkeypatch.setattr(
++        qwen3_5_module,
++        "get_lora",
++        lambda: SimpleNamespace(enable_lora=False, lora_paths=[]),
++    )
++
++    layer.finalize_fused_in_proj()
++
++    assert layer._fused_in_proj_weight is None
++    assert layer.in_proj_qkvz.weight.data_ptr() == qkvz_pointer
++    assert layer.in_proj_ba.weight.data_ptr() == ba_pointer
++
++
++def test_gated_delta_fused_in_proj_still_fuses_cuda_weights(monkeypatch):
++    def make_proj(offset):
++        return SimpleNamespace(
++            weight=nn.Parameter(
++                torch.arange(
++                    offset, offset + 12, dtype=torch.bfloat16, device="cuda"
++                ).reshape(3, 4),
++                requires_grad=False,
++            ),
++            bias=None,
++            quant_method=UnquantizedLinearMethod(),
++        )
++
++    layer = Qwen3_5GatedDeltaNet.__new__(Qwen3_5GatedDeltaNet)
++    nn.Module.__init__(layer)
++    layer.in_proj_qkvz = make_proj(0)
++    layer.in_proj_ba = make_proj(12)
++    layer._fused_in_proj_weight = None
++    layer._fused_in_proj_qkvz_width = 0
++    monkeypatch.setattr(
++        qwen3_5_module,
++        "get_lora",
++        lambda: SimpleNamespace(enable_lora=False, lora_paths=[]),
++    )
++
++    layer.finalize_fused_in_proj()
++
++    assert layer._fused_in_proj_weight.shape == (6, 4)
++    assert layer.in_proj_qkvz.weight.data_ptr() == layer._fused_in_proj_weight.data_ptr()
++    assert (
++        layer.in_proj_ba.weight.data_ptr()
++        == layer._fused_in_proj_weight[3:].data_ptr()
++    )
++
++
+ def test_qwen4_ple_prefetch_buffer_lifecycle(monkeypatch):
+     layer = Qwen4ExpPLELayer.__new__(Qwen4ExpPLELayer)
+     nn.Module.__init__(layer)
+diff --git a/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload_tp4.py b/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload_tp4.py
+index 5d685d277e..ff0ab84bfd 100644
+--- a/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload_tp4.py
++++ b/test/registered/kernels/ops/embeddings/test_qwen4_ple_offload_tp4.py
+@@ -22,7 +22,13 @@ register_cuda_ci(est_time=180, stage="base-b", runner_config="4-gpu-b200")
+ _TP_SIZE = 4
+ 
+ 
+-def _run_tp4_parity(local_rank: int, world_size: int, master_port: int) -> None:
++def _run_tp4_parity(
++    local_rank: int, world_size: int, master_port: int, pageable: bool
++) -> None:
++    if pageable:
++        os.environ["SGLANG_QWEN4_PLE_PAGEABLE_HOST"] = "1"
++    else:
++        os.environ.pop("SGLANG_QWEN4_PLE_PAGEABLE_HOST", None)
+     update_environment_variables(
+         {
+             "RANK": str(local_rank),
+@@ -39,7 +45,7 @@ def _run_tp4_parity(local_rank: int, world_size: int, master_port: int) -> None:
+             model_path="dummy",
+             tp_size=world_size,
+             disable_custom_all_reduce=True,
+-            enable_symm_mem=True,
++            enable_symm_mem=False,
+         )
+     )
+     init_distributed_environment(
+@@ -51,7 +57,7 @@ def _run_tp4_parity(local_rank: int, world_size: int, master_port: int) -> None:
+     initialize_model_parallel(
+         tensor_model_parallel_size=world_size,
+         backend="nccl",
+-        enable_symm_mem=True,
++        enable_symm_mem=False,
+     )
+ 
+     try:
+@@ -66,6 +72,11 @@ def _run_tp4_parity(local_rank: int, world_size: int, master_port: int) -> None:
+                 embedding_dim,
+                 params_dtype=torch.bfloat16,
+             )
++            source.register_buffer(
++                "weight_scale",
++                torch.ones(1, dtype=torch.bfloat16, device=f"cuda:{local_rank}"),
++                persistent=True,
++            )
+             offloaded = Qwen4ExpPinnedHostEmbedding(source)
+ 
+             full_weight = (
+@@ -85,7 +96,7 @@ def _run_tp4_parity(local_rank: int, world_size: int, master_port: int) -> None:
+             expected = baseline(ids)
+             actual = offloaded(ids)
+ 
+-            assert offloaded.weight.is_pinned()
++            assert offloaded.weight.is_pinned() is not pageable
+             torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+         torch.cuda.synchronize()
+     finally:
+@@ -93,13 +104,14 @@ def _run_tp4_parity(local_rank: int, world_size: int, master_port: int) -> None:
+         torch.distributed.destroy_process_group()
+ 
+ 
+-def test_qwen4_ple_pinned_embedding_tp4_bitwise_parity():
++@pytest.mark.parametrize("pageable", [False, True])
++def test_qwen4_ple_pinned_embedding_tp4_bitwise_parity(pageable):
+     if not torch.cuda.is_available() or torch.cuda.device_count() < _TP_SIZE:
+         pytest.skip("This test requires four CUDA devices.")
+ 
+     torch.multiprocessing.spawn(
+         _run_tp4_parity,
+-        args=(_TP_SIZE, get_open_port()),
++        args=(_TP_SIZE, get_open_port(), pageable),
+         nprocs=_TP_SIZE,
+     )
+ 
+diff --git a/test/registered/kernels/test_qsa.py b/test/registered/kernels/test_qsa.py
+index b9cbed29bc..4e14daba7f 100644
+--- a/test/registered/kernels/test_qsa.py
++++ b/test/registered/kernels/test_qsa.py
+@@ -3,6 +3,7 @@ from types import SimpleNamespace
+ 
+ import pytest
+ import torch
++import torch.nn.functional as F
+ 
+ from sglang.srt.configs.qwen4_exp import Qwen4ExpConfig
+ from sglang.srt.layers.attention.attention_registry import ATTENTION_BACKENDS
+@@ -21,6 +22,9 @@ from sglang.srt.layers.attention.qsa.mqa import (
+     qsa_mqa_decode,
+     qsa_mqa_prefill,
+ )
++from sglang.srt.layers.attention.qsa.sparse_attn import (
++    sparse_gqa_packed_decode_triton,
++)
+ from sglang.srt.layers.attention.qsa.metadata import build_qsa_row_ranges
+ from sglang.srt.layers.attention.qsa.qsa_indexer import QSAIndexer
+ from sglang.srt.layers.attention import qwen_sparse_attn_backend as qsa_backend_module
+@@ -1753,6 +1757,46 @@ def test_qsa_sparse_attention_matches_explicit_gqa():
+     torch.testing.assert_close(actual, torch.stack(expected_rows), rtol=2e-2, atol=2e-2)
+ 
+ 
++def test_qsa_packed_decode_triton_matches_reference_for_qwen4_tp4_shape():
++    if not torch.cuda.is_available():
++        return
++    torch.manual_seed(7)
++    # Qwen3.8-Flash-Next under TP=4 has 6 local Q heads, one replicated KV
++    # head, and head_dim=256. Exercise multiple requests and a zero-length
++    # padded row because both occur in eager/CUDA-graph decode metadata.
++    batch, num_q_heads, num_kv_heads, head_dim = 3, 6, 1, 256
++    lengths = torch.tensor([9, 0, 67], dtype=torch.int32, device="cuda")
++    cu_k = F.pad(lengths.cumsum(0), (1, 0)).contiguous()
++    total_k = int(cu_k[-1].item())
++    q = torch.randn(
++        batch, num_q_heads, head_dim, dtype=torch.bfloat16, device="cuda"
++    )
++    k = torch.randn(
++        total_k, num_kv_heads, head_dim, dtype=torch.bfloat16, device="cuda"
++    )
++    v = torch.randn_like(k)
++    scale = head_dim**-0.5
++    actual = sparse_gqa_packed_decode_triton(q, k, v, cu_k, lengths, scale)
++
++    expected = []
++    for row, length in enumerate(lengths.tolist()):
++        if length == 0:
++            expected.append(torch.zeros_like(q[row]))
++            continue
++        start = int(cu_k[row].item())
++        keys = k[start : start + length].expand(-1, num_q_heads, -1)
++        values = v[start : start + length].expand(-1, num_q_heads, -1)
++        scores = torch.einsum("hd,khd->hk", q[row].float(), keys.float()) * scale
++        expected.append(
++            torch.einsum("hk,khd->hd", scores.softmax(-1), values.float()).to(
++                torch.bfloat16
++            )
++        )
++    torch.testing.assert_close(
++        actual, torch.stack(expected), rtol=2e-2, atol=6e-3
++    )
++
++
+ def test_qsa_mtp_step_out_cache_loc_matches_draft_forward_layout():
+     """Each MTP draft step's metadata must reference the same out_cache_loc
+     slice EAGLEWorker.draft_forward assigns for that step. The failure mode
+diff --git a/test/registered/moe/test_triton_moe_channel_fp8_kernel.py b/test/registered/moe/test_triton_moe_channel_fp8_kernel.py
+index 603d59b7dc..11e9605dda 100644
+--- a/test/registered/moe/test_triton_moe_channel_fp8_kernel.py
++++ b/test/registered/moe/test_triton_moe_channel_fp8_kernel.py
+@@ -182,6 +182,76 @@ class TestW8A8FP8FusedMoE(CustomTestCase):
+             ):
+                 self._w8a8_fp8_fused_moe(*params)
+ 
++    def test_w8a8_fp8_fused_moe_ampere_e4m3_mapping(self):
++        if torch.cuda.get_device_capability() >= (8, 9):
++            self.skipTest("This regression specifically covers pre-SM89 FP8 mapping")
++
++        self._w8a8_fp8_fused_moe(
++            M=1,
++            N=128,
++            K=256,
++            E=4,
++            topk=2,
++            block_size=[128, 128],
++            dtype=torch.bfloat16,
++            seed=0,
++        )
++
++    def test_w8a8_fp8_fused_moe_ampere_block_scale(self):
++        if torch.cuda.get_device_capability() >= (8, 9):
++            self.skipTest("This regression specifically covers the Ampere W8A16 fallback")
++
++        torch.manual_seed(1)
++        m, n, k, e, topk = 2, 128, 256, 4, 2
++        block_n, block_k = 128, 128
++        dtype = torch.bfloat16
++        a = torch.randn((m, k), dtype=dtype)
++        score = torch.randn((m, e), dtype=dtype)
++        w1 = (torch.randn((e, 2 * n, k)) * 8).to(torch.float8_e4m3fn)
++        w2 = (torch.randn((e, k, n)) * 8).to(torch.float8_e4m3fn)
++        w1_s = torch.rand((e, 2, 2), dtype=torch.float32) * 0.02 + 0.005
++        w2_s = torch.rand((e, 2, 1), dtype=torch.float32) * 0.02 + 0.005
++
++        def dequant(weight, scale):
++            expanded = scale.repeat_interleave(block_n, 1).repeat_interleave(
++                block_k, 2
++            )
++            return (weight.to(torch.float32) * expanded).to(dtype)
++
++        w1_ref = dequant(w1, w1_s)
++        w2_ref = dequant(w2, w2_s)
++        probs = torch.softmax(score, dim=-1, dtype=torch.float32)
++        topk_weight, topk_ids = torch.topk(probs, topk)
++        repeated = a[:, None, :].expand(m, topk, k).reshape(m * topk, k)
++        ref = torch.zeros((m * topk, k), dtype=dtype)
++        flat_ids = topk_ids.reshape(-1)
++        for expert in range(e):
++            mask = flat_ids == expert
++            if mask.any():
++                ref[mask] = SiluAndMul()(
++                    repeated[mask] @ w1_ref[expert].transpose(0, 1)
++                ) @ w2_ref[expert].transpose(0, 1)
++        ref = (
++            ref.view(m, topk, k) * topk_weight[:, :, None].to(dtype)
++        ).sum(dim=1)
++
++        topk_output = select_experts(
++            hidden_states=a,
++            router_logits=score,
++            topk_config=TopKConfig(top_k=topk, renormalize=False),
++        )
++        out = fused_moe(
++            a,
++            w1,
++            w2,
++            topk_output,
++            use_fp8_w8a8=True,
++            w1_scale=w1_s,
++            w2_scale=w2_s,
++            block_shape=[block_n, block_k],
++        )
++        torch.testing.assert_close(out, ref, rtol=0.05, atol=0.02)
++
+ 
+ if __name__ == "__main__":
+     unittest.main(verbosity=2)
+diff --git a/test/registered/unit/test_model_overrides.py b/test/registered/unit/test_model_overrides.py
+index a83e090b35..aab460b8b5 100644
+--- a/test/registered/unit/test_model_overrides.py
++++ b/test/registered/unit/test_model_overrides.py
+@@ -353,8 +353,9 @@ class TestGoldenModelOverrides(_IsolatedPublish):
+                         self._construct(*qwen4, **kwargs).ple_offload_embedding,
+                         expected,
+                     )
+-            with self.assertRaisesRegex(ValueError, "cannot be combined"):
+-                self._construct(*qwen4, cpu_offload_gb=1)
++            combined = self._construct(*qwen4, cpu_offload_gb=1)
++            self.assertTrue(combined.ple_offload_embedding)
++            self.assertEqual(combined.cpu_offload_gb, 1)
+         with patch.object(overrides_module, "is_cuda", return_value=False):
+             self.assertFalse(self._construct(*qwen4).ple_offload_embedding)
+ 

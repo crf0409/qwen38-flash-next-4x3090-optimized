@@ -1,0 +1,72 @@
+0.00.585.633 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.585.812 W srv  llama_server: -----------------
+0.00.585.815 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.585.815 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.585.816 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.585.816 W srv  llama_server: -----------------
+0.00.587.211 I srv    load_model: loading model '/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-GGUF-UD-Q3_K_XL/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf'
+0.14.701.026 W warning: failed to mlock 28800139264-byte buffer (after previously locking 0 bytes): Cannot allocate memory
+6.12.403.475 I cmn          init: llama threadpool init, n_threads = 20
+6.19.103.939 I srv    load_model: loaded multimodal model, '/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-GGUF-UD-Q4_K_XL/mmproj-BF16.gguf'
+6.19.173.798 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
+6.19.181.638 I srv          init: chat template supports preserving reasoning, consider enabling it via --reasoning-preserve
+6.19.195.956 I srv  llama_server: model loaded
+6.19.195.966 I srv  llama_server: listening on http://127.0.0.1:30000
+6.34.692.440 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = -1
+6.34.692.565 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+6.37.458.942 I slot print_timing: id  0 | task 0 | prompt eval time =    1169.54 ms /    64 tokens (   18.27 ms per token,    54.72 tokens per second)
+6.37.458.948 I slot print_timing: id  0 | task 0 |        eval time =    1596.80 ms /    63 tokens (   25.75 ms per token,    38.83 tokens per second)
+6.37.458.949 I slot print_timing: id  0 | task 0 |       total time =    2766.34 ms /   127 tokens
+6.37.458.954 I slot print_timing: id  0 | task 0 |    graphs reused =          0
+6.37.459.021 I slot      release: id  0 | task 0 | stop processing: n_tokens = 126, truncated = 0
+6.49.487.574 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.608 (> 0.100 thold), f_keep = 0.357
+6.49.806.627 I slot launch_slot_: id  0 | task 66 | processing task, is_child = 0
+6.53.203.585 I slot print_timing: id  0 | task 66 | n_gen =    124, tg =  40.68 t/s, tg_3s =  41.01 t/s
+6.56.216.091 I slot print_timing: id  0 | task 66 | n_gen =    246, tg =  40.59 t/s, tg_3s =  40.50 t/s
+6.56.458.228 I slot print_timing: id  0 | task 66 | prompt eval time =     373.30 ms /    32 tokens (   11.67 ms per token,    85.72 tokens per second)
+6.56.458.233 I slot print_timing: id  0 | task 66 |        eval time =    6278.26 ms /   256 tokens (   24.62 ms per token,    40.62 tokens per second)
+6.56.458.234 I slot print_timing: id  0 | task 66 |       total time =    6651.57 ms /   288 tokens
+6.56.458.235 I slot print_timing: id  0 | task 66 |    graphs reused =          0
+6.56.458.279 I slot      release: id  0 | task 66 | stop processing: n_tokens = 329, truncated = 0
+10.59.837.023 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.500 (> 0.100 thold), f_keep = 0.137
+11.00.305.544 I slot launch_slot_: id  0 | task 324 | processing task, is_child = 0
+11.03.710.258 I slot print_timing: id  0 | task 324 | n_gen =    122, tg =  40.29 t/s, tg_3s =  40.62 t/s
+11.06.718.650 I slot print_timing: id  0 | task 324 | n_gen =    243, tg =  40.25 t/s, tg_3s =  40.22 t/s
+11.07.039.068 I slot print_timing: id  0 | task 324 | prompt eval time =     401.11 ms /    48 tokens (    8.36 ms per token,   119.67 tokens per second)
+11.07.039.073 I slot print_timing: id  0 | task 324 |        eval time =    6332.38 ms /   256 tokens (   24.83 ms per token,    40.27 tokens per second)
+11.07.039.074 I slot print_timing: id  0 | task 324 |       total time =    6733.49 ms /   304 tokens
+11.07.039.076 I slot print_timing: id  0 | task 324 |    graphs reused =          0
+11.07.039.119 I slot      release: id  0 | task 324 | stop processing: n_tokens = 345, truncated = 0
+11.07.140.170 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 2995685569284
+11.07.494.304 I slot launch_slot_: id  0 | task 582 | processing task, is_child = 0
+11.11.087.486 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =   4096, progress = 0.26, t =   3.59 s / 1139.95 tokens per second
+11.12.975.813 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =   6144, progress = 0.38, t =   5.48 s / 1120.87 tokens per second
+11.15.036.930 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =   8192, progress = 0.51, t =   7.54 s / 1086.10 tokens per second
+11.17.426.601 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =  10240, progress = 0.64, t =   9.93 s / 1030.98 tokens per second
+11.20.668.944 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =  12288, progress = 0.77, t =  13.17 s / 932.70 tokens per second
+11.24.173.937 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =  14336, progress = 0.89, t =  16.68 s / 859.49 tokens per second
+11.26.280.128 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =  15532, progress = 0.97, t =  18.79 s / 826.80 tokens per second
+11.27.385.462 I slot print_timing: id  0 | task 582 | prompt processing, n_tokens =  16044, progress = 1.00, t =  19.89 s / 806.59 tokens per second
+11.30.680.122 I slot print_timing: id  0 | task 582 | n_gen =    100, tg =  31.56 t/s, tg_3s =  31.88 t/s
+11.31.566.715 I slot print_timing: id  0 | task 582 | prompt eval time =   20048.59 ms / 16048 tokens (    1.25 ms per token,   800.46 tokens per second)
+11.31.566.719 I slot print_timing: id  0 | task 582 |        eval time =    4023.78 ms /   128 tokens (   31.68 ms per token,    31.56 tokens per second)
+11.31.566.721 I slot print_timing: id  0 | task 582 |       total time =   24072.38 ms / 16176 tokens
+11.31.566.722 I slot print_timing: id  0 | task 582 |    graphs reused =          0
+11.31.567.310 I slot      release: id  0 | task 582 | stop processing: n_tokens = 16217, truncated = 0
+12.08.091.625 I srv    operator(): operator(): cleaning up before exit...
+12.08.110.185 W ~llama_context:  CUDA_Host compute buffer size of 406.3262 MiB, does not match expectation of 266.3145 MiB
+0.00.599.989 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.600.173 W srv  llama_server: -----------------
+0.00.600.175 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.600.175 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.600.176 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.600.176 W srv  llama_server: -----------------
+0.00.601.561 I srv    load_model: loading model '/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-GGUF-UD-Q3_K_XL/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf'
+0.16.408.580 W warning: failed to mlock 28800139264-byte buffer (after previously locking 0 bytes): Cannot allocate memory
+2.16.569.745 I cmn          init: llama threadpool init, n_threads = 20
+2.17.938.174 I srv    load_model: loaded multimodal model, '/home/siton02/disk_sdg/md0_backup_2026-04-28/crf/qwensb/Qwen3.8-Flash-Next-GGUF-UD-Q4_K_XL/mmproj-BF16.gguf'
+2.18.014.544 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
+2.18.022.149 I srv          init: chat template supports preserving reasoning, consider enabling it via --reasoning-preserve
+2.18.022.203 I srv  llama_server: model loaded
+2.18.022.207 I srv  llama_server: listening on http://127.0.0.1:30000
+11.14.145.926 I srv    operator(): operator(): cleaning up before exit...
